@@ -125,10 +125,10 @@ export function StudySessionCard({
 
   return (
     <GlassCard ariaLabel="Sessão de estudo de 60 minutos">
-      <CardTitle icon={<Clock aria-hidden className="size-5 text-violet-300" />}>
+      <CardTitle icon={<Clock aria-hidden className="size-5 text-accent-ink" />}>
         Sessão de 60 min
       </CardTitle>
-      <p className="-mt-2 mb-4 text-sm text-slate-300">
+      <p className="-mt-2 mb-4 text-sm text-ink-soft">
         Plano para {STUDY_DAY_KIND_LABELS[kind].toLowerCase()}
       </p>
 
@@ -141,10 +141,10 @@ export function StudySessionCard({
               key={stage.id}
               aria-current={isCurrent ? "step" : undefined}
               className={cn(
-                "rounded-2xl border px-2 py-2 text-center text-xs font-semibold transition",
-                isCurrent && "border-violet-400/60 bg-violet-500/20 text-white",
-                isDone && "border-emerald-400/30 bg-emerald-500/10 text-emerald-200",
-                !isCurrent && !isDone && "border-white/10 bg-white/5 text-slate-400",
+                "rounded-md border px-2 py-2 text-center text-xs font-semibold transition",
+                isCurrent && "border-highlight/40 bg-highlight/15 text-ink",
+                isDone && "border-success/40 bg-success/15 text-success",
+                !isCurrent && !isDone && "border-line bg-surface text-ink-faint",
               )}
             >
               <span className="flex items-center justify-center gap-1">
@@ -172,7 +172,7 @@ export function StudySessionCard({
         label={"Progresso da sessão: " + Math.round(sessionPercentage) + "%"}
       />
 
-      <p className="mt-3 text-center text-sm font-semibold text-slate-300">
+      <p className="mt-3 text-center text-sm font-semibold text-ink-soft">
         {totalMinutes} min registrados hoje
       </p>
 
@@ -209,7 +209,7 @@ export function StudySessionCard({
       ) : null}
 
       {error ? (
-        <p role="alert" className="mt-3 text-sm font-semibold text-rose-300">
+        <p role="alert" className="mt-3 text-sm font-semibold text-danger">
           {error}
         </p>
       ) : null}

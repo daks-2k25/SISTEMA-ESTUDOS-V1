@@ -10,16 +10,13 @@ interface ButtonStyleOptions {
 }
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-2xl font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-md font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary:
-    "bg-linear-to-r from-violet-500 to-indigo-600 text-white shadow-lg shadow-violet-900/30 hover:from-violet-400 hover:to-indigo-500 active:scale-[0.99]",
-  secondary:
-    "border border-white/10 bg-white/5 text-slate-100 hover:bg-white/10 active:scale-[0.99]",
-  danger:
-    "border border-rose-400/30 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20 active:scale-[0.99]",
-  ghost: "text-slate-300 hover:bg-white/5 hover:text-white",
+  primary: "bg-accent text-on-accent hover:brightness-110 active:scale-[0.99]",
+  secondary: "border border-line bg-surface-2 text-ink hover:border-ink/40 active:scale-[0.99]",
+  danger: "border border-danger/40 bg-danger/10 text-danger hover:bg-danger/20 active:scale-[0.99]",
+  ghost: "text-ink-soft hover:bg-surface-2 hover:text-ink",
 };
 
 const SIZES: Record<ButtonSize, string> = {

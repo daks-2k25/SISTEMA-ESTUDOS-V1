@@ -14,7 +14,7 @@ const CodeEditor = dynamic(() => import("@/components/features/code-editor"), {
   loading: () => (
     <div
       aria-busy
-      className="h-[380px] animate-pulse rounded-2xl border border-white/10 bg-white/5"
+      className="h-[380px] animate-pulse rounded-md border border-line bg-surface"
     />
   ),
 });
@@ -108,7 +108,7 @@ export function ChallengeEditor({
     <GlassCard ariaLabel="Editor de código" className="min-w-0">
       <CardTitle
         action={
-          <span role="status" className="text-sm font-semibold text-slate-300">
+          <span role="status" className="text-sm font-semibold text-ink-soft">
             {status === "saved" ? "Rascunho salvo" : null}
             {status === "error" ? "Falha ao salvar" : null}
           </span>
@@ -117,7 +117,7 @@ export function ChallengeEditor({
         Seu código
       </CardTitle>
 
-      <div className="overflow-hidden rounded-2xl border border-white/10">
+      <div className="overflow-hidden rounded-md border border-line">
         <CodeEditor
           value={code}
           onChange={handleChange}
@@ -143,13 +143,13 @@ export function ChallengeEditor({
       >
         {isCompleted ? "Desafio concluído ✓" : "Concluir Desafio ✓"}
       </Button>
-      <p className="mt-3 text-center text-sm text-slate-400">
-        Atalho: <kbd className="rounded bg-white/10 px-1.5">Ctrl</kbd> +{" "}
-        <kbd className="rounded bg-white/10 px-1.5">S</kbd> salva o rascunho
+      <p className="mt-3 text-center text-sm text-ink-faint">
+        Atalho: <kbd className="rounded bg-surface-2 px-1.5">Ctrl</kbd> +{" "}
+        <kbd className="rounded bg-surface-2 px-1.5">S</kbd> salva o rascunho
       </p>
 
       {error ? (
-        <p role="alert" className="mt-3 text-sm font-semibold text-rose-300">
+        <p role="alert" className="mt-3 text-sm font-semibold text-danger">
           {error}
         </p>
       ) : null}

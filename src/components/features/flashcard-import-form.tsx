@@ -44,7 +44,7 @@ export function FlashcardImportForm() {
 
   return (
     <div className="space-y-4">
-      <label htmlFor="texto-importacao" className="text-sm font-semibold text-slate-200">
+      <label htmlFor="texto-importacao" className="text-sm font-semibold text-ink">
         Cole aqui o JSON ou o CSV
       </label>
       <textarea
@@ -53,7 +53,7 @@ export function FlashcardImportForm() {
         onChange={(event) => handleTextChange(event.target.value)}
         rows={12}
         spellCheck={false}
-        className="w-full rounded-2xl border border-white/10 bg-[#111827] p-4 font-mono text-sm text-white"
+        className="w-full rounded-md border border-line bg-surface-2 p-4 font-mono text-sm text-ink"
       />
 
       <div className="flex flex-wrap gap-3">
@@ -66,7 +66,7 @@ export function FlashcardImportForm() {
       </div>
 
       {message ? (
-        <p role="status" className="text-sm font-semibold text-slate-100">
+        <p role="status" className="text-sm font-semibold text-ink">
           {message}
         </p>
       ) : null}

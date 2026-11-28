@@ -62,8 +62,8 @@ export async function FlashcardsSection() {
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-white sm:text-3xl">Flashcards</h1>
-          <p className="text-sm text-slate-300">{describeSession(due.cards.length, due.totalDue)}</p>
+          <h1 className="text-2xl font-extrabold uppercase tracking-tight glitch-title text-ink sm:text-3xl">Flashcards</h1>
+          <p className="text-sm text-ink-soft">{describeSession(due.cards.length, due.totalDue)}</p>
         </div>
         {defaultDay ? (
           <NewFlashcardDialog days={dayOptions} defaultDayId={defaultDay.id} />

@@ -16,7 +16,7 @@ interface NewFlashcardDialogProps {
 }
 
 const FIELD_CLASS =
-  "w-full rounded-2xl border border-white/10 bg-[#111827] px-4 py-3 text-sm text-white placeholder:text-slate-400";
+  "w-full rounded-md border border-line bg-surface-2 px-4 py-3 text-sm text-ink placeholder:text-ink-faint";
 
 export function NewFlashcardDialog({ days, defaultDayId }: NewFlashcardDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -64,7 +64,7 @@ export function NewFlashcardDialog({ days, defaultDayId }: NewFlashcardDialogPro
           Novo Flashcard
         </Button>
         {created ? (
-          <span role="status" className="text-sm font-semibold text-emerald-300">
+          <span role="status" className="text-sm font-semibold text-success">
             Flashcard criado!
           </span>
         ) : null}
@@ -76,7 +76,7 @@ export function NewFlashcardDialog({ days, defaultDayId }: NewFlashcardDialogPro
         onClick={(event) => {
           if (event.target === dialogRef.current) close();
         }}
-        className="m-auto w-[min(92vw,38rem)] rounded-3xl border border-white/10 bg-[#0f1424] p-0 text-white backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+        className="m-auto w-[min(92vw,38rem)] rounded-lg border border-line bg-surface p-0 text-ink backdrop:bg-black/70 backdrop:backdrop-blur-sm"
       >
         <form ref={formRef} onSubmit={handleSubmit} className="space-y-4 p-6">
           <div className="flex items-center justify-between gap-3">
@@ -87,14 +87,14 @@ export function NewFlashcardDialog({ days, defaultDayId }: NewFlashcardDialogPro
               type="button"
               onClick={close}
               aria-label="Fechar"
-              className="rounded-xl p-2 text-slate-300 transition hover:bg-white/10"
+              className="rounded-xl p-2 text-ink-soft transition hover:bg-surface-2"
             >
               <X aria-hidden className="size-5" />
             </button>
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="flashcard-dia" className="text-sm font-semibold text-slate-200">
+            <label htmlFor="flashcard-dia" className="text-sm font-semibold text-ink">
               Dia
             </label>
             <select
@@ -113,7 +113,7 @@ export function NewFlashcardDialog({ days, defaultDayId }: NewFlashcardDialogPro
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="flashcard-pergunta" className="text-sm font-semibold text-slate-200">
+            <label htmlFor="flashcard-pergunta" className="text-sm font-semibold text-ink">
               Pergunta
             </label>
             <textarea
@@ -129,7 +129,7 @@ export function NewFlashcardDialog({ days, defaultDayId }: NewFlashcardDialogPro
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="flashcard-resposta" className="text-sm font-semibold text-slate-200">
+            <label htmlFor="flashcard-resposta" className="text-sm font-semibold text-ink">
               Resposta
             </label>
             <textarea
@@ -144,7 +144,7 @@ export function NewFlashcardDialog({ days, defaultDayId }: NewFlashcardDialogPro
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="flashcard-codigo" className="text-sm font-semibold text-slate-200">
+            <label htmlFor="flashcard-codigo" className="text-sm font-semibold text-ink">
               Código (opcional)
             </label>
             <textarea
@@ -159,7 +159,7 @@ export function NewFlashcardDialog({ days, defaultDayId }: NewFlashcardDialogPro
           </div>
 
           {error ? (
-            <p role="alert" className="text-sm font-semibold text-rose-300">
+            <p role="alert" className="text-sm font-semibold text-danger">
               {error}
             </p>
           ) : null}

@@ -40,18 +40,18 @@ export function NotesCard({ studyDayId, initialNotes }: NotesCardProps) {
   return (
     <GlassCard ariaLabel="Notas do dia">
       <CardTitle
-        icon={<NotebookPen aria-hidden className="size-5 text-violet-300" />}
+        icon={<NotebookPen aria-hidden className="size-5 text-accent-ink" />}
         action={
           <span
             role="status"
             aria-live="polite"
-            className="flex items-center gap-1.5 text-sm font-semibold text-slate-300"
+            className="flex items-center gap-1.5 text-sm font-semibold text-ink-soft"
           >
             {status === "saving" ? (
               <Loader2 aria-hidden className="size-4 animate-spin" />
             ) : null}
             {status === "saved" ? (
-              <CheckCircle2 aria-hidden className="size-4 text-emerald-400" />
+              <CheckCircle2 aria-hidden className="size-4 text-success" />
             ) : null}
             {STATUS_LABELS[status]}
           </span>
@@ -68,7 +68,7 @@ export function NotesCard({ studyDayId, initialNotes }: NotesCardProps) {
         onChange={(event) => handleChange(event.target.value)}
         rows={7}
         placeholder="O que você aprendeu? Dúvidas, ideias e links..."
-        className="w-full resize-y rounded-2xl border border-white/10 bg-[#111827] p-4 text-sm leading-relaxed text-white placeholder:text-slate-400"
+        className="w-full resize-y rounded-md border border-line bg-surface-2 p-4 text-sm leading-relaxed text-ink placeholder:text-ink-faint"
       />
     </GlassCard>
   );

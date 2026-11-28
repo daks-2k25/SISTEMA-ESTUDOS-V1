@@ -17,10 +17,7 @@ export function GlassCard({
   return (
     <Tag
       aria-label={ariaLabel}
-      className={cn(
-        "rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl sm:p-6",
-        className,
-      )}
+      className={cn("hud-corners rounded-md border border-line bg-surface p-5 sm:p-6", className)}
     >
       {children}
     </Tag>
@@ -35,10 +32,10 @@ interface CardTitleProps {
 
 export function CardTitle({ children, icon, action }: CardTitleProps) {
   return (
-    <div className="mb-4 flex items-center justify-between gap-3">
-      <h2 className="flex items-center gap-2 text-lg font-bold text-white">
-        {icon}
+    <div className="mb-4 flex items-center justify-between gap-3 border-b border-dashed border-line pb-3">
+      <h2 className="hud-label flex items-center gap-2 font-mono text-sm font-bold tracking-[0.14em] text-ink uppercase">
         {children}
+        {icon}
       </h2>
       {action}
     </div>

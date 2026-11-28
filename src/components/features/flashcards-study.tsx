@@ -105,9 +105,9 @@ export function FlashcardsStudy({ cards }: FlashcardsStudyProps) {
   if (finished || !current) {
     return (
       <GlassCard className="text-center">
-        <PartyPopper aria-hidden className="mx-auto mb-3 size-12 text-emerald-300" />
-        <h2 className="text-2xl font-extrabold text-white">Sessão concluída!</h2>
-        <p className="mt-2 text-slate-300">
+        <PartyPopper aria-hidden className="mx-auto mb-3 size-12 text-success" />
+        <h2 className="text-2xl font-extrabold text-ink">Sessão concluída!</h2>
+        <p className="mt-2 text-ink-soft">
           Você revisou {queue.length} {queue.length === 1 ? "card" : "cards"}.
         </p>
         <Button
@@ -126,7 +126,7 @@ export function FlashcardsStudy({ cards }: FlashcardsStudyProps) {
   return (
     <div className="flex flex-col gap-5">
       <div className="space-y-2">
-        <div className="flex items-center justify-between text-sm font-semibold text-slate-300">
+        <div className="flex items-center justify-between text-sm font-semibold text-ink-soft">
           <span aria-live="polite">
             {position + 1} de {queue.length}
           </span>
@@ -141,16 +141,16 @@ export function FlashcardsStudy({ cards }: FlashcardsStudyProps) {
       <GlassCard
         as="article"
         ariaLabel="Flashcard"
-        className="min-h-80 bg-linear-to-br from-violet-500/10 to-indigo-500/5 p-6 sm:p-10"
+        className="min-h-80 p-6 sm:p-10"
       >
-        <Badge tone="violet">{current.moduleTitle}</Badge>
-        <p className="mt-5 text-2xl font-bold leading-snug text-white sm:text-3xl">
+        <Badge tone="highlight">{current.moduleTitle}</Badge>
+        <p className="mt-5 text-2xl font-bold leading-snug text-ink sm:text-3xl">
           {current.question}
         </p>
 
         {revealed ? (
-          <div className="flip-in mt-6 border-t border-white/10 pt-5">
-            <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-emerald-300">
+          <div className="flip-in mt-6 border-t border-line pt-5">
+            <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-success">
               Resposta
             </p>
             {current.answer}
@@ -176,17 +176,17 @@ export function FlashcardsStudy({ cards }: FlashcardsStudyProps) {
       )}
 
       {error ? (
-        <p role="alert" className="text-sm font-semibold text-rose-300">
+        <p role="alert" className="text-sm font-semibold text-danger">
           {error}
         </p>
       ) : null}
 
-      <p className="text-center text-sm text-slate-400">
-        Atalhos: <kbd className="rounded bg-white/10 px-1.5">Espaço</kbd> vira o card ·{" "}
-        <kbd className="rounded bg-white/10 px-1.5">1</kbd> Errei ·{" "}
-        <kbd className="rounded bg-white/10 px-1.5">2</kbd> Difícil ·{" "}
-        <kbd className="rounded bg-white/10 px-1.5">3</kbd> Bom ·{" "}
-        <kbd className="rounded bg-white/10 px-1.5">4</kbd> Fácil
+      <p className="text-center text-sm text-ink-faint">
+        Atalhos: <kbd className="rounded bg-surface-2 px-1.5">Espaço</kbd> vira o card ·{" "}
+        <kbd className="rounded bg-surface-2 px-1.5">1</kbd> Errei ·{" "}
+        <kbd className="rounded bg-surface-2 px-1.5">2</kbd> Difícil ·{" "}
+        <kbd className="rounded bg-surface-2 px-1.5">3</kbd> Bom ·{" "}
+        <kbd className="rounded bg-surface-2 px-1.5">4</kbd> Fácil
       </p>
     </div>
   );

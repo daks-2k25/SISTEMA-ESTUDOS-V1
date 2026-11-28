@@ -18,16 +18,16 @@ export function ChallengeHelp({ hint, solutionCode }: ChallengeHelpProps) {
 
   return (
     <div className="space-y-3">
-      <div className="rounded-2xl border border-white/10 bg-white/5">
+      <div className="rounded-md border border-line bg-surface">
         <button
           type="button"
           aria-expanded={hintOpen}
           aria-controls="dica-do-desafio"
           onClick={() => setHintOpen((open) => !open)}
-          className="flex min-h-12 w-full items-center justify-between gap-2 rounded-2xl px-4 text-left font-semibold text-amber-100"
+          className="flex min-h-12 w-full items-center justify-between gap-2 rounded-md px-4 text-left font-semibold text-warning"
         >
           <span className="flex items-center gap-2">
-            <Lightbulb aria-hidden className="size-5 text-amber-300" />
+            <Lightbulb aria-hidden className="size-5 text-warning" />
             Ver Dica
           </span>
           <ChevronDown
@@ -36,13 +36,13 @@ export function ChallengeHelp({ hint, solutionCode }: ChallengeHelpProps) {
           />
         </button>
         {hintOpen ? (
-          <p id="dica-do-desafio" className="px-4 pb-4 text-slate-200">
+          <p id="dica-do-desafio" className="px-4 pb-4 text-ink">
             {hint}
           </p>
         ) : null}
       </div>
 
-      <div className="rounded-2xl border border-white/10 bg-white/5">
+      <div className="rounded-md border border-line bg-surface">
         <button
           type="button"
           aria-expanded={solutionStep !== "hidden"}
@@ -50,10 +50,10 @@ export function ChallengeHelp({ hint, solutionCode }: ChallengeHelpProps) {
           onClick={() =>
             setSolutionStep((step) => (step === "hidden" ? "confirming" : "hidden"))
           }
-          className="flex min-h-12 w-full items-center justify-between gap-2 rounded-2xl px-4 text-left font-semibold text-slate-100"
+          className="flex min-h-12 w-full items-center justify-between gap-2 rounded-md px-4 text-left font-semibold text-ink"
         >
           <span className="flex items-center gap-2">
-            <Eye aria-hidden className="size-5 text-violet-300" />
+            <Eye aria-hidden className="size-5 text-accent-ink" />
             Ver Solução Esperada
           </span>
           <ChevronDown
@@ -68,7 +68,7 @@ export function ChallengeHelp({ hint, solutionCode }: ChallengeHelpProps) {
         <div id="solucao-do-desafio">
           {solutionStep === "confirming" ? (
             <div className="space-y-3 px-4 pb-4">
-              <p className="flex items-start gap-2 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-3 text-sm text-amber-100">
+              <p className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/15 p-3 text-sm text-warning">
                 <ShieldAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
                 <span>
                   <strong>Tente primeiro!</strong> Você aprende mais quando tenta resolver sozinho.
@@ -91,7 +91,7 @@ export function ChallengeHelp({ hint, solutionCode }: ChallengeHelpProps) {
               tabIndex={0}
               role="region"
               aria-label="Solução esperada"
-              className="mx-4 mb-4 overflow-x-auto rounded-2xl border border-white/10 bg-[#0d1117] p-4 text-sm text-slate-100"
+              className="mx-4 mb-4 overflow-x-auto rounded-md border border-line bg-code p-4 text-sm text-ink"
             >
               <code>{solutionCode}</code>
             </pre>

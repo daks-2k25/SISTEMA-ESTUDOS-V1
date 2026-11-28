@@ -44,9 +44,9 @@ export async function ChallengesSection({ searchParams }: ChallengesSectionProps
     return (
       <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
         <GlassCard className="text-center">
-          <Swords aria-hidden className="mx-auto mb-3 size-10 text-violet-300" />
-          <h1 className="text-2xl font-extrabold text-white">Nenhum desafio disponível</h1>
-          <p className="mt-2 text-slate-300">
+          <Swords aria-hidden className="mx-auto mb-3 size-10 text-accent-ink" />
+          <h1 className="text-2xl font-extrabold uppercase tracking-tight glitch-title text-ink">Nenhum desafio disponível</h1>
+          <p className="mt-2 text-ink-soft">
             Os desafios aparecem conforme os dias são liberados ou concluídos.
           </p>
         </GlassCard>
@@ -61,8 +61,8 @@ export async function ChallengesSection({ searchParams }: ChallengesSectionProps
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6">
       <header>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-white sm:text-3xl">
-          <Code2 aria-hidden className="size-7 text-violet-300" />
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold uppercase tracking-tight glitch-title text-ink sm:text-3xl">
+          <Code2 aria-hidden className="size-7 text-accent-ink" />
           Desafio do Dia
         </h1>
       </header>
@@ -73,18 +73,18 @@ export async function ChallengesSection({ searchParams }: ChallengesSectionProps
             <CardTitle
               action={
                 selected.isCompleted ? (
-                  <Badge tone="emerald">Concluído</Badge>
+                  <Badge tone="success">Concluído</Badge>
                 ) : (
-                  <Badge tone="amber">Pendente</Badge>
+                  <Badge tone="warning">Pendente</Badge>
                 )
               }
             >
               Briefing
             </CardTitle>
-            <p className="text-sm font-semibold text-violet-200">
+            <p className="text-sm font-semibold text-accent-ink">
               Dia {selected.dayNumber} — {selected.topicTitle}
             </p>
-            <h2 className="mt-1 mb-4 text-xl font-bold text-white">{selected.title}</h2>
+            <h2 className="mt-1 mb-4 text-xl font-bold text-ink">{selected.title}</h2>
             <MarkdownContent content={selected.description} />
             <div className="mt-5">
               <ChallengeHelp

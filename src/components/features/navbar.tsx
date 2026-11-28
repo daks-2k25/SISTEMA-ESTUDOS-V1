@@ -1,8 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Flame, GraduationCap, LogOut } from "lucide-react";
+import { Flame, LogOut } from "lucide-react";
 import { logoutAction } from "@/actions/auth-actions";
 import { NavTabs } from "@/components/features/nav-tabs";
+import { ThemeToggle } from "@/components/features/theme-toggle";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { APP_TIME_ZONE } from "@/lib/app-config";
 import { flashcardRepository, studyDayRepository } from "@/lib/repositories";
@@ -11,7 +13,7 @@ import { getNavbarSummary } from "@/use-cases/get-navbar-summary";
 
 function NavbarFrame({ children }: { children: React.ReactNode }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0B0F19]/75 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur-xl">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-3 sm:px-6">
         {children}
       </div>
@@ -23,12 +25,12 @@ function Logo() {
   return (
     <Link
       href="/"
-      className="flex items-center gap-2 rounded-xl text-xl font-extrabold text-white"
+      className="flex items-center gap-2.5 rounded-md text-xl font-black tracking-tight text-ink"
     >
-      <span className="rounded-xl bg-linear-to-br from-violet-500 to-indigo-600 p-2">
-        <GraduationCap aria-hidden className="size-5" />
+      <Image src="/icon.svg" alt="" width={36} height={36} unoptimized />
+      <span>
+        DEVJR 120<span className="text-accent">.</span>
       </span>
-      DevJr 120
     </Link>
   );
 }
@@ -38,7 +40,7 @@ function LogoutButton() {
     <form action={logoutAction}>
       <button
         type="submit"
-        className="inline-flex min-h-11 items-center gap-2 rounded-2xl px-3 text-sm font-semibold text-slate-300 transition hover:bg-white/5 hover:text-white"
+        className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-semibold text-ink-soft transition hover:bg-surface-2 hover:text-ink"
       >
         <LogOut aria-hidden className="size-4" />
         Sair
@@ -51,7 +53,7 @@ export function NavbarFallback() {
   return (
     <NavbarFrame>
       <Logo />
-      <p className="text-sm text-slate-400">Carregando progresso...</p>
+      <p className="text-sm text-ink-faint">Carregando progresso...</p>
     </NavbarFrame>
   );
 }
@@ -71,16 +73,16 @@ export async function Navbar() {
     <NavbarFrame>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Logo />
-        <div className="flex min-w-0 basis-full flex-col gap-1.5 sm:max-w-md sm:flex-1 sm:basis-auto">
+        <div className="order-last flex min-w-0 basis-full flex-col gap-1.5 sm:order-none sm:max-w-md sm:flex-1 sm:basis-auto">
           <div className="flex items-center justify-between gap-3 text-sm">
-            <span className="whitespace-nowrap font-bold text-white">
+            <span className="whitespace-nowrap font-bold text-ink">
               {progress.completedDays} / {progress.totalDays}
             </span>
-            <span className="whitespace-nowrap text-slate-300">
+            <span className="whitespace-nowrap text-ink-soft">
               Aula {progress.completedLessons} / {progress.totalLessons}
             </span>
             <span
-              className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-amber-300"
+              className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-warning"
               title="Dias consecutivos concluídos"
             >
               <Flame aria-hidden className="size-4" />
@@ -92,13 +94,12 @@ export async function Navbar() {
             label={"Progresso do curso: " + progress.percentage + "%"}
           />
         </div>
-      </div>
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <NavTabs dueFlashcards={dueFlashcards} />
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <LogoutButton />
         </div>
-        <LogoutButton />
       </div>
+      <NavTabs dueFlashcards={dueFlashcards} />
     </NavbarFrame>
   );
 }

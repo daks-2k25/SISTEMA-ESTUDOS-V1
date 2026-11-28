@@ -7,14 +7,14 @@ export function OverdueBanner() {
     <GlassCard
       as="div"
       ariaLabel="Aviso de dias atrasados"
-      className="border-amber-400/30 bg-amber-500/10"
+      className="border-l-4 border-l-warning"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <AlertTriangle aria-hidden className="mt-0.5 size-6 shrink-0 text-amber-300" />
+          <AlertTriangle aria-hidden className="mt-0.5 size-6 shrink-0 text-warning" />
           <div>
-            <p className="font-bold text-amber-100">Você tem dias atrasados</p>
-            <p className="text-sm text-amber-100/80">
+            <p className="font-bold text-warning">Você tem dias atrasados</p>
+            <p className="text-sm text-ink-soft">
               Há dias anteriores a hoje ainda não concluídos. Reagende os dias restantes para
               continuar a partir de hoje.
             </p>

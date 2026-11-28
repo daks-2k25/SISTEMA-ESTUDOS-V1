@@ -16,12 +16,12 @@ interface ReflectionCardProps {
 }
 
 const FIELD_CLASS =
-  "w-full rounded-2xl border border-white/10 bg-[#111827] px-4 py-3 text-sm text-white placeholder:text-slate-400";
+  "w-full rounded-md border border-line bg-surface-2 px-4 py-3 text-sm text-ink placeholder:text-ink-faint";
 
 const STATUS_CLASS: Record<ScoreStatus, string> = {
-  "sem-nota": "text-slate-300",
-  abaixo: "text-amber-300",
-  atingido: "text-emerald-300",
+  "sem-nota": "text-ink-soft",
+  abaixo: "text-warning",
+  atingido: "text-success",
 };
 
 function statusLabel(feedback: ScoreFeedback): string {
@@ -66,14 +66,14 @@ export function ReflectionCard({
 
   return (
     <GlassCard ariaLabel="Quiz e dificuldades">
-      <CardTitle icon={<ClipboardCheck aria-hidden className="size-5 text-violet-300" />}>
+      <CardTitle icon={<ClipboardCheck aria-hidden className="size-5 text-accent-ink" />}>
         Quiz e dificuldades
       </CardTitle>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="flex flex-wrap items-end gap-4">
           <div className="space-y-1.5">
-            <label htmlFor="nota-quiz" className="text-sm font-semibold text-slate-200">
+            <label htmlFor="nota-quiz" className="text-sm font-semibold text-ink">
               Nota do quiz (0 a 100)
             </label>
             <input
@@ -89,13 +89,13 @@ export function ReflectionCard({
             />
           </div>
           <div className="pb-1 text-sm">
-            <p className="text-slate-400">{targetLabel(feedback)}</p>
+            <p className="text-ink-faint">{targetLabel(feedback)}</p>
             <p className={cn("font-semibold", STATUS_CLASS[feedback.status])}>{statusLabel(feedback)}</p>
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="dificuldades" className="text-sm font-semibold text-slate-200">
+          <label htmlFor="dificuldades" className="text-sm font-semibold text-ink">
             Dificuldades
           </label>
           <textarea
@@ -114,7 +114,7 @@ export function ReflectionCard({
             Salvar registro
           </Button>
           {message ? (
-            <p role="status" className="text-sm font-semibold text-slate-200">
+            <p role="status" className="text-sm font-semibold text-ink">
               {message}
             </p>
           ) : null}

@@ -16,21 +16,21 @@ export function ImportExample({ example }: { example: string }) {
   }
 
   return (
-    <div className="space-y-3 text-sm text-slate-300">
+    <div className="space-y-3 text-sm text-ink-soft">
       <p>
         Cada card precisa de <code>question</code>, <code>answer</code> e de <strong>um</strong> destes:{" "}
         <code>courseLesson</code> (número da aula do curso) ou <code>dayNumber</code> (dia da trilha, para dias sem
         aula). <code>codeExample</code> é opcional.
       </p>
-      <pre className="overflow-x-auto rounded-2xl border border-white/10 bg-[#0d1117] p-4 text-xs text-slate-200">{example}</pre>
+      <pre className="overflow-x-auto rounded-md border border-line bg-code p-4 text-xs text-ink">{example}</pre>
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" size="md" icon={Copy} onClick={copyExample}>
           Copiar exemplo
         </Button>
-        {copied ? <span role="status" className="font-semibold text-emerald-300">Copiado!</span> : null}
+        {copied ? <span role="status" className="font-semibold text-success">Copiado!</span> : null}
       </div>
       <p>Em CSV, use o cabeçalho abaixo (as colunas que não usar podem ficar vazias):</p>
-      <pre className="overflow-x-auto rounded-2xl border border-white/10 bg-[#0d1117] p-4 text-xs text-slate-200">{CSV_EXAMPLE}</pre>
+      <pre className="overflow-x-auto rounded-md border border-line bg-code p-4 text-xs text-ink">{CSV_EXAMPLE}</pre>
     </div>
   );
 }

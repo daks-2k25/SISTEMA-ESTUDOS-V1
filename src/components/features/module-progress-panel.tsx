@@ -10,9 +10,9 @@ interface ModuleProgressPanelProps {
 }
 
 const STATUS_CLASS: Record<ScoreStatus, string> = {
-  "sem-nota": "text-slate-400",
-  abaixo: "text-amber-300",
-  atingido: "text-emerald-300",
+  "sem-nota": "text-ink-faint",
+  abaixo: "text-warning",
+  atingido: "text-success",
 };
 
 function formatScore(score: number | null, suffix: string): string {
@@ -49,15 +49,15 @@ function ModuleScores({ quiz, evaluation }: { quiz: ModuleScore; evaluation: Mod
 export function ModuleProgressPanel({ modules }: ModuleProgressPanelProps) {
   return (
     <GlassCard ariaLabel="Progresso por módulo">
-      <CardTitle icon={<Layers3 aria-hidden className="size-5 text-violet-300" />}>
+      <CardTitle icon={<Layers3 aria-hidden className="size-5 text-accent-ink" />}>
         Progresso por módulo
       </CardTitle>
       <ul className="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-2">
         {modules.map((module) => (
           <li key={module.moduleTitle} className="space-y-1.5">
             <div className="flex items-baseline justify-between gap-3 text-sm">
-              <span className="min-w-0 font-semibold text-slate-100">{module.moduleTitle}</span>
-              <span className="shrink-0 text-slate-300">
+              <span className="min-w-0 font-semibold text-ink">{module.moduleTitle}</span>
+              <span className="shrink-0 text-ink-soft">
                 {module.completed}/{module.total} dias · {module.percentage}%
               </span>
             </div>

@@ -18,7 +18,7 @@ export function CalendarLegend() {
   return (
     <ul aria-label="Legenda do calendário" className="flex flex-wrap gap-x-5 gap-y-2">
       {LEGEND_ORDER.map((state) => (
-        <li key={state} className="flex items-center gap-2 text-sm text-slate-200">
+        <li key={state} className="flex items-center gap-2 text-sm text-ink">
           <span
             aria-hidden
             className={cn(

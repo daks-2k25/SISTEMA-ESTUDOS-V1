@@ -20,10 +20,10 @@ export async function CalendarSubscribeCard() {
 
   return (
     <GlassCard ariaLabel="Adicionar ao calendário">
-      <CardTitle icon={<CalendarPlus aria-hidden className="size-5 text-violet-300" />}>
+      <CardTitle icon={<CalendarPlus aria-hidden className="size-5 text-accent-ink" />}>
         Adicionar ao calendário
       </CardTitle>
-      <div className="space-y-4 text-sm text-slate-300">
+      <div className="space-y-4 text-sm text-ink-soft">
         <p>
           Cada dia não concluído vira um evento às {config.STUDY_START_HOUR}h (60 minutos), com lembrete 15
           minutos antes.
@@ -33,13 +33,13 @@ export async function CalendarSubscribeCard() {
           Adicionar ao calendário (.ics)
         </a>
         <p>
-          <strong className="text-white">Baixar:</strong> abre o arquivo no Google Agenda, Outlook ou Apple
+          <strong className="text-ink">Baixar:</strong> abre o arquivo no Google Agenda, Outlook ou Apple
           Calendar. É uma cópia: se você reagendar, baixe de novo.
         </p>
         {url ? (
           <div className="space-y-2">
             <p>
-              <strong className="text-white">Assinar (atualiza sozinho):</strong> no Google Agenda, vá em
+              <strong className="text-ink">Assinar (atualiza sozinho):</strong> no Google Agenda, vá em
               Outras agendas → + → Do URL e cole o endereço abaixo. Não compartilhe este link.
             </p>
             <CopyField value={url} label="URL de assinatura do calendário" />

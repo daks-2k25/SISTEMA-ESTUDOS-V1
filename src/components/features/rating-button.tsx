@@ -5,10 +5,10 @@ import {
 } from "@/domain/flashcard";
 
 const RATING_STYLES: Record<FlashcardRating, string> = {
-  1: "border-rose-400/40 bg-rose-500/15 text-rose-100 hover:bg-rose-500/30",
-  2: "border-amber-400/40 bg-amber-500/15 text-amber-100 hover:bg-amber-500/30",
-  3: "border-indigo-400/50 bg-indigo-500/20 text-indigo-100 hover:bg-indigo-500/35",
-  4: "border-emerald-400/40 bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/30",
+  1: "border-danger/40 bg-danger/15 text-danger hover:bg-danger/25",
+  2: "border-warning/40 bg-warning/15 text-warning hover:bg-warning/25",
+  3: "border-highlight/40 bg-highlight/15 text-accent-ink hover:bg-highlight/25",
+  4: "border-success/40 bg-success/15 text-success hover:bg-success/25",
 };
 
 interface RatingButtonProps {
@@ -26,13 +26,13 @@ export function RatingButton({ rating, interval, onRate }: RatingButtonProps) {
       onClick={() => onRate(rating)}
       aria-label={label + ", próxima revisão em " + interval + ", atalho " + rating}
       className={cn(
-        "flex min-h-20 flex-col items-center justify-center gap-0.5 rounded-2xl border px-2 py-3 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400",
+        "flex min-h-20 flex-col items-center justify-center gap-0.5 rounded-md border px-2 py-3 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         RATING_STYLES[rating],
       )}
     >
       <span className="text-base">{label}</span>
       <span className="text-xs font-normal opacity-80">{interval}</span>
-      <kbd className="mt-1 rounded-md bg-black/30 px-1.5 text-[11px]">{rating}</kbd>
+      <kbd className="mt-1 rounded-md bg-ink/10 px-1.5 text-[11px]">{rating}</kbd>
     </button>
   );
 }

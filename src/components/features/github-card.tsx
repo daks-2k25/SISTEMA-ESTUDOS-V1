@@ -17,7 +17,7 @@ const EMPTY_MESSAGES = {
 function GithubFrame({ children }: { children: React.ReactNode }) {
   return (
     <GlassCard ariaLabel="Atividade no GitHub">
-      <CardTitle icon={<GitBranch aria-hidden className="size-5 text-violet-300" />}>GitHub</CardTitle>
+      <CardTitle icon={<GitBranch aria-hidden className="size-5 text-accent-ink" />}>GitHub</CardTitle>
       {children}
     </GlassCard>
   );
@@ -26,10 +26,10 @@ function GithubFrame({ children }: { children: React.ReactNode }) {
 function RepositoryItem({ repository }: { repository: GithubRepository }) {
   return (
     <li className="flex items-baseline justify-between gap-3 text-sm">
-      <a href={repository.url} target="_blank" rel="noreferrer" className="min-w-0 truncate font-semibold text-slate-100 hover:text-violet-200">
+      <a href={repository.url} target="_blank" rel="noreferrer" className="min-w-0 truncate font-semibold text-ink hover:text-accent">
         {repository.name}
       </a>
-      <span className="shrink-0 text-xs text-slate-400">
+      <span className="shrink-0 text-xs text-ink-faint">
         {repository.language ?? "—"} · {repository.pushedAt ? SHORT_DATE.format(new Date(repository.pushedAt)) : "—"}
       </span>
     </li>
@@ -41,22 +41,22 @@ function GithubDetails({ summary }: { summary: GithubSummary }) {
     <div className="space-y-4">
       <div className="flex items-center gap-3">
         <Image src={summary.avatarUrl} alt="" width={40} height={40} className="rounded-full" />
-        <a href={summary.profileUrl} target="_blank" rel="noreferrer" className="font-bold text-white hover:text-violet-200">
+        <a href={summary.profileUrl} target="_blank" rel="noreferrer" className="font-bold text-ink hover:text-accent">
           {summary.username}
         </a>
         {summary.pushedToday ? (
-          <Badge tone="emerald">
+          <Badge tone="success">
             Commit hoje ✓
           </Badge>
         ) : null}
       </div>
-      <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-300">
+      <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-soft">
         <span className="inline-flex items-center gap-1">
           <GitCommitHorizontal aria-hidden className="size-4" />
           {summary.commitsLastWeek} commits em 7 dias
         </span>
         <span className="inline-flex items-center gap-1">
-          <Flame aria-hidden className="size-4 text-amber-300" />
+          <Flame aria-hidden className="size-4 text-warning" />
           {summary.streak} {summary.streak === 1 ? "dia seguido" : "dias seguidos"} com commit
         </span>
       </p>
@@ -77,7 +77,7 @@ export async function GithubCard() {
       {result.status === "ok" ? (
         <GithubDetails summary={result.summary} />
       ) : (
-        <p className="text-sm text-slate-400">{EMPTY_MESSAGES[result.status]}</p>
+        <p className="text-sm text-ink-faint">{EMPTY_MESSAGES[result.status]}</p>
       )}
     </GithubFrame>
   );
@@ -86,7 +86,7 @@ export async function GithubCard() {
 export function GithubCardFallback() {
   return (
     <GithubFrame>
-      <div aria-hidden className="h-32 animate-pulse rounded-2xl bg-white/5" />
+      <div aria-hidden className="h-32 animate-pulse rounded-md bg-surface" />
     </GithubFrame>
   );
 }

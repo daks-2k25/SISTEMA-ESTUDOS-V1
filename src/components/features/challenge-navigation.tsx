@@ -64,16 +64,16 @@ export function ChallengeNavigation({
                 className={cn(
                   "flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm transition",
                   isCurrent
-                    ? "bg-violet-500/20 font-semibold text-white"
-                    : "text-slate-300 hover:bg-white/5",
+                    ? "bg-highlight/15 font-semibold text-ink"
+                    : "text-ink-soft hover:bg-surface-2",
                 )}
               >
                 {item.isCompleted ? (
-                  <CheckCircle2 aria-label="Concluído" className="size-4 shrink-0 text-emerald-400" />
+                  <CheckCircle2 aria-label="Concluído" className="size-4 shrink-0 text-success" />
                 ) : (
-                  <Circle aria-label="Pendente" className="size-4 shrink-0 text-slate-500" />
+                  <Circle aria-label="Pendente" className="size-4 shrink-0 text-ink-faint" />
                 )}
-                <span className="shrink-0 font-mono text-xs text-slate-400">
+                <span className="shrink-0 font-mono text-xs text-ink-faint">
                   Dia {item.dayNumber}
                 </span>
                 <span className="truncate">{item.title}</span>

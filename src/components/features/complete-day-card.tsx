@@ -35,15 +35,15 @@ export function CompleteDayCard({
   return (
     <GlassCard
       ariaLabel="Concluir o dia"
-      className={shownAsCompleted ? "border-emerald-400/30 bg-emerald-500/10" : undefined}
+      className={shownAsCompleted ? "border-l-4 border-l-success" : undefined}
     >
       {shownAsCompleted ? (
         <div className="space-y-4 text-center">
-          <PartyPopper aria-hidden className="mx-auto size-10 text-emerald-300" />
+          <PartyPopper aria-hidden className="mx-auto size-10 text-success" />
           <div>
-            <p className="text-lg font-bold text-emerald-100">Dia concluído!</p>
+            <p className="text-lg font-bold text-success">Dia concluído!</p>
             {completedAtLabel ? (
-              <p className="text-sm text-emerald-100/80">em {completedAtLabel}</p>
+              <p className="text-sm text-success">em {completedAtLabel}</p>
             ) : null}
           </div>
           <Button
@@ -61,7 +61,7 @@ export function CompleteDayCard({
           {pendingTasks > 0 ? (
             <p
               role="status"
-              className="flex items-start gap-2 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-3 text-sm text-amber-100"
+              className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/15 p-3 text-sm text-warning"
             >
               <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
               Ainda {pendingTasks === 1 ? "falta 1 tarefa" : "faltam " + pendingTasks + " tarefas"} no
@@ -80,7 +80,7 @@ export function CompleteDayCard({
         </div>
       )}
       {error ? (
-        <p role="alert" className="mt-3 text-sm font-semibold text-rose-300">
+        <p role="alert" className="mt-3 text-sm font-semibold text-danger">
           {error}
         </p>
       ) : null}

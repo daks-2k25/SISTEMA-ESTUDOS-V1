@@ -21,11 +21,11 @@ export async function CalendarSection() {
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-extrabold text-white sm:text-3xl">
-            <CalendarDays aria-hidden className="size-7 text-violet-300" />
+          <h1 className="flex items-center gap-2 text-2xl font-extrabold uppercase tracking-tight glitch-title text-ink sm:text-3xl">
+            <CalendarDays aria-hidden className="size-7 text-accent-ink" />
             Calendário 120 Dias
           </h1>
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-ink-soft">
             {progress.completedDays} de {progress.totalDays} dias concluídos ({progress.percentage}%)
           </p>
         </div>

@@ -43,7 +43,7 @@ export function CopySummaryButton() {
         Copiar resumo para o curso
       </Button>
       {message ? (
-        <p role="status" className="text-sm font-semibold text-white">
+        <p role="status" className="text-sm font-semibold text-ink">
           {message}
         </p>
       ) : null}
@@ -54,7 +54,7 @@ export function CopySummaryButton() {
           rows={10}
           aria-label="Resumo para copiar"
           onFocus={(event) => event.currentTarget.select()}
-          className="w-full min-w-72 rounded-2xl border border-white/10 bg-[#111827] p-3 font-mono text-xs text-white"
+          className="w-full min-w-72 rounded-md border border-line bg-surface-2 p-3 font-mono text-xs text-ink"
         />
       ) : null}
     </div>

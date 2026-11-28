@@ -31,7 +31,7 @@ export function RescheduleButton({ size }: RescheduleButtonProps) {
         Reagendar dias restantes
       </Button>
       {message ? (
-        <p role="status" className="text-sm font-semibold text-white">
+        <p role="status" className="text-sm font-semibold text-ink">
           {message}
         </p>
       ) : null}

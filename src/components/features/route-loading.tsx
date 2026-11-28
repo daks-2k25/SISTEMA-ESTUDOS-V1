@@ -11,10 +11,10 @@ export function RouteLoading({ area }: RouteLoadingProps) {
       <p role="status" className="sr-only">
         Carregando {area}...
       </p>
-      <div aria-hidden className="h-32 animate-pulse rounded-3xl border border-white/10 bg-white/5" />
+      <div aria-hidden className="h-32 animate-pulse rounded-lg border border-line bg-surface" />
       <div aria-hidden className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="h-96 animate-pulse rounded-3xl border border-white/10 bg-white/5 lg:col-span-2" />
-        <div className="h-96 animate-pulse rounded-3xl border border-white/10 bg-white/5" />
+        <div className="h-96 animate-pulse rounded-lg border border-line bg-surface lg:col-span-2" />
+        <div className="h-96 animate-pulse rounded-lg border border-line bg-surface" />
       </div>
     </main>
   );

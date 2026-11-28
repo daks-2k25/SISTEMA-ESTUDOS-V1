@@ -81,9 +81,9 @@ export function ChecklistCard({ studyDayId, tasks }: ChecklistCardProps) {
   return (
     <GlassCard ariaLabel="Checklist do dia">
       <CardTitle
-        icon={<ListChecks aria-hidden className="size-5 text-violet-300" />}
+        icon={<ListChecks aria-hidden className="size-5 text-accent-ink" />}
         action={
-          <span className="text-sm font-semibold text-slate-300">
+          <span className="text-sm font-semibold text-ink-soft">
             {doneCount} de {optimisticTasks.length}
           </span>
         }
@@ -95,7 +95,7 @@ export function ChecklistCard({ studyDayId, tasks }: ChecklistCardProps) {
         {optimisticTasks.map((task) => (
           <li
             key={task.id}
-            className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-3 py-2"
+            className="flex items-center gap-3 rounded-md border border-line bg-surface px-3 py-2"
           >
             <label className="flex min-h-10 flex-1 cursor-pointer items-center gap-3">
               <input
@@ -106,7 +106,7 @@ export function ChecklistCard({ studyDayId, tasks }: ChecklistCardProps) {
               />
               <span
                 className={
-                  task.done ? "text-slate-400 line-through" : "text-slate-100"
+                  task.done ? "text-ink-faint line-through" : "text-ink"
                 }
               >
                 {task.label}
@@ -117,7 +117,7 @@ export function ChecklistCard({ studyDayId, tasks }: ChecklistCardProps) {
                 type="button"
                 onClick={() => handleRemove(task.id)}
                 aria-label={"Remover tarefa: " + task.label}
-                className="rounded-xl p-2 text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-300"
+                className="rounded-xl p-2 text-ink-faint transition hover:bg-danger/25 hover:text-danger"
               >
                 <Trash2 aria-hidden className="size-4" />
               </button>
@@ -136,7 +136,7 @@ export function ChecklistCard({ studyDayId, tasks }: ChecklistCardProps) {
           maxLength={MAX_CUSTOM_TASK_LENGTH}
           onChange={(event) => setNewLabel(event.target.value)}
           placeholder="Adicionar tarefa personalizada"
-          className="min-h-12 flex-1 rounded-2xl border border-white/10 bg-[#111827] px-4 text-sm text-white placeholder:text-slate-400"
+          className="min-h-12 min-w-0 flex-1 rounded-md border border-line bg-surface-2 px-4 text-sm text-ink placeholder:text-ink-faint"
         />
         <Button type="submit" icon={Plus} size="md" disabled={newLabel.trim() === ""}>
           Adicionar
@@ -144,7 +144,7 @@ export function ChecklistCard({ studyDayId, tasks }: ChecklistCardProps) {
       </form>
 
       {error ? (
-        <p role="alert" className="mt-3 text-sm font-semibold text-rose-300">
+        <p role="alert" className="mt-3 text-sm font-semibold text-danger">
           {error}
         </p>
       ) : null}

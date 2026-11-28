@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-type BadgeTone = "violet" | "emerald" | "amber" | "slate";
+export type BadgeTone = "highlight" | "success" | "warning" | "neutral" | "tag";
 
 interface BadgeProps {
   children: ReactNode;
@@ -10,17 +10,18 @@ interface BadgeProps {
 }
 
 const TONES: Record<BadgeTone, string> = {
-  violet: "border-violet-400/30 bg-violet-500/15 text-violet-200",
-  emerald: "border-emerald-400/30 bg-emerald-500/15 text-emerald-200",
-  amber: "border-amber-400/30 bg-amber-500/15 text-amber-200",
-  slate: "border-white/10 bg-white/5 text-slate-300",
+  highlight: "border-highlight/40 bg-highlight/15 text-accent-ink",
+  success: "border-success/40 bg-success/15 text-success",
+  warning: "border-warning/40 bg-warning/15 text-warning",
+  neutral: "border-line bg-surface-2 text-ink-soft",
+  tag: "border-tag bg-tag text-tag-ink",
 };
 
-export function Badge({ children, tone = "slate", className }: BadgeProps) {
+export function Badge({ children, tone = "neutral", className }: BadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold",
+        "inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 font-mono text-[11px] font-bold tracking-wider uppercase",
         TONES[tone],
         className,
       )}

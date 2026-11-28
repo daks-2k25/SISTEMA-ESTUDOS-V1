@@ -16,10 +16,10 @@ export function ProgressBar({ value, label, className }: ProgressBarProps) {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={safeValue}
-      className={cn("h-2.5 w-full overflow-hidden rounded-full bg-white/10", className)}
+      className={cn("h-2.5 w-full overflow-hidden rounded-sm border border-line bg-surface-2", className)}
     >
       <div
-        className="h-full rounded-full bg-linear-to-r from-violet-500 to-indigo-500 transition-[width] duration-500"
+        className="h-full bg-accent transition-[width] duration-500"
         style={{ width: safeValue + "%" }}
       />
     </div>
