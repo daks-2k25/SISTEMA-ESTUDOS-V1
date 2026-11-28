@@ -1,3 +1,5 @@
+import { addDays, startOfCalendarDay } from "@/services/dates";
+
 export interface SelectableDay {
   dayNumber: number;
   isCompleted: boolean;
@@ -34,4 +36,21 @@ export function findAdjacentDayNumbers(
     previous: index > 0 ? numbers[index - 1] : null,
     next: index >= 0 && index < numbers.length - 1 ? numbers[index + 1] : null,
   };
+}
+
+interface DatedDay extends SelectableDay {
+  scheduledDate: Date;
+}
+
+export function findTodaysDay<Day extends DatedDay>(days: Day[], now: Date, timeZone: string): Day | undefined {
+  const today = startOfCalendarDay(now, timeZone).getTime();
+  const tomorrow = addDays(startOfCalendarDay(now, timeZone), 1).getTime();
+  const scheduledToday = days.find((day) => {
+    const time = day.scheduledDate.getTime();
+    return time >= today && time < tomorrow;
+  });
+  if (scheduledToday) return scheduledToday;
+
+  const currentNumber = chooseDayNumber(null, days);
+  return days.find((day) => day.dayNumber === currentNumber);
 }

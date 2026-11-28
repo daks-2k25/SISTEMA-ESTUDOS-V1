@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildReminderMessage, findTodaysDay } from "@/services/reminder-message";
+import { findTodaysDay } from "@/services/day-selection";
+import { buildReminderMessage } from "@/services/reminder-message";
 
 const TIME_ZONE = "America/Sao_Paulo";
 const NOW = new Date("2026-11-25T22:00:00.000Z");

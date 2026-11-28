@@ -1,7 +1,8 @@
 import type { Notifier } from "@/domain/notifier";
 import type { FlashcardRepository } from "@/repositories/flashcard-repository";
 import type { StudyDayRepository } from "@/repositories/study-day-repository";
-import { buildReminderMessage, findTodaysDay } from "@/services/reminder-message";
+import { findTodaysDay } from "@/services/day-selection";
+import { buildReminderMessage } from "@/services/reminder-message";
 import { getNavbarSummary } from "@/use-cases/get-navbar-summary";
 
 export interface ReminderRepositories {

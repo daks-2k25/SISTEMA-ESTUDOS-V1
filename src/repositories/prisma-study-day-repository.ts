@@ -26,6 +26,7 @@ const SUMMARY_COLUMNS = {
   id: true,
   dayNumber: true,
   scheduledDate: true,
+  sectionTitle: true,
   kind: true,
   courseLesson: true,
   moduleTitle: true,

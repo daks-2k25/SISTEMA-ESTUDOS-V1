@@ -34,6 +34,7 @@ export type StudyDaySummary = Pick<
   | "id"
   | "dayNumber"
   | "scheduledDate"
+  | "sectionTitle"
   | "kind"
   | "courseLesson"
   | "moduleTitle"
