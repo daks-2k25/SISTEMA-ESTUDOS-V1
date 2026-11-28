@@ -19,17 +19,23 @@ export interface CalendarDayInput {
 
 export interface CalendarTile {
   dayNumber: number;
-  dateIso: string;
-  shortDate: string;
   state: CalendarTileState;
+}
+
+export interface CalendarCell {
+  dateIso: string;
+  dayOfMonth: number;
+  shortDate: string;
   isToday: boolean;
+  state: CalendarTileState | null;
+  tiles: CalendarTile[];
 }
 
 export interface CalendarMonth {
   key: string;
   label: string;
   leadingBlanks: number;
-  tiles: CalendarTile[];
+  cells: CalendarCell[];
 }
 
 export interface ModuleDayInput {
@@ -79,13 +85,50 @@ function resolveState(
   return time < today.getTime() ? "overdue" : "future";
 }
 
-function toTile(day: CalendarDayInput, today: Date): CalendarTile {
+const STATE_PRIORITY: CalendarTileState[] = ["today", "overdue", "future", "completed"];
+
+function combineStates(tiles: CalendarTile[]): CalendarTileState | null {
+  if (tiles.length === 0) return null;
+  return STATE_PRIORITY.find((state) => tiles.some((tile) => tile.state === state)) ?? null;
+}
+
+function groupByDate(days: CalendarDayInput[], today: Date): Map<string, CalendarTile[]> {
+  const ordered = [...days].sort((first, second) => first.dayNumber - second.dayNumber);
+  const groups = new Map<string, CalendarTile[]>();
+  for (const day of ordered) {
+    const iso = toDateIso(day.scheduledDate);
+    const tile = { dayNumber: day.dayNumber, state: resolveState(day, today) };
+    groups.set(iso, [...(groups.get(iso) ?? []), tile]);
+  }
+  return groups;
+}
+
+function buildCell(date: Date, tilesByDate: Map<string, CalendarTile[]>, today: Date): CalendarCell {
+  const dateIso = toDateIso(date);
+  const tiles = tilesByDate.get(dateIso) ?? [];
   return {
-    dayNumber: day.dayNumber,
-    dateIso: toDateIso(day.scheduledDate),
-    shortDate: toShortDate(day.scheduledDate),
-    state: resolveState(day, today),
-    isToday: day.scheduledDate.getTime() === today.getTime(),
+    dateIso,
+    dayOfMonth: date.getUTCDate(),
+    shortDate: toShortDate(date),
+    isToday: date.getTime() === today.getTime(),
+    state: combineStates(tiles),
+    tiles,
+  };
+}
+
+function buildMonth(key: string, tilesByDate: Map<string, CalendarTile[]>, today: Date): CalendarMonth {
+  const [year, month] = key.split("-").map(Number);
+  const firstDay = new Date(Date.UTC(year, month - 1, 1));
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const cells = Array.from({ length: daysInMonth }, (_, index) =>
+    buildCell(new Date(Date.UTC(year, month - 1, index + 1)), tilesByDate, today),
+  );
+
+  return {
+    key,
+    label: MONTH_LABEL_FORMATTER.format(firstDay),
+    leadingBlanks: firstDay.getUTCDay(),
+    cells,
   };
 }
 
@@ -95,25 +138,9 @@ export function buildCalendarMonths(
   timeZone: string,
 ): CalendarMonth[] {
   const today = startOfCalendarDay(now, timeZone);
-  const ordered = [...days].sort((first, second) => first.dayNumber - second.dayNumber);
-  const months = new Map<string, CalendarMonth>();
-
-  for (const day of ordered) {
-    const key = toDateIso(day.scheduledDate).slice(0, 7);
-    let month = months.get(key);
-    if (!month) {
-      month = {
-        key,
-        label: MONTH_LABEL_FORMATTER.format(day.scheduledDate),
-        leadingBlanks: day.scheduledDate.getUTCDay(),
-        tiles: [],
-      };
-      months.set(key, month);
-    }
-    month.tiles.push(toTile(day, today));
-  }
-
-  return [...months.values()].sort((first, second) => first.key.localeCompare(second.key));
+  const tilesByDate = groupByDate(days, today);
+  const monthKeys = [...new Set([...tilesByDate.keys()].map((iso) => iso.slice(0, 7)))].sort();
+  return monthKeys.map((key) => buildMonth(key, tilesByDate, today));
 }
 
 function groupByModule(days: ModuleDayInput[]): Map<string, ModuleDayInput[]> {

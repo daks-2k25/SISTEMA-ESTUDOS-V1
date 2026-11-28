@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   buildCalendarMonths,
   calculateModuleProgress,
+  type CalendarCell,
   type CalendarDayInput,
+  type CalendarMonth,
   type ModuleDayInput,
 } from "@/services/calendar";
 
@@ -19,24 +21,53 @@ function buildDays(total: number, completedUntil = 0): CalendarDayInput[] {
   }));
 }
 
+function cellOf(month: CalendarMonth, dayOfMonth: number): CalendarCell {
+  return month.cells[dayOfMonth - 1];
+}
+
+function weekdayColumn(month: CalendarMonth, dayOfMonth: number): number {
+  return (month.leadingBlanks + dayOfMonth - 1) % 7;
+}
+
 describe("buildCalendarMonths", () => {
   const months = buildCalendarMonths(buildDays(120, 1), NOW, TIME_ZONE);
 
-  it("divide os 120 dias em 5 meses de nov/2026 a mar/2027", () => {
-    expect(months.map((month) => month.key)).toEqual([
-      "2026-11",
-      "2026-12",
-      "2027-01",
-      "2027-02",
-      "2027-03",
-    ]);
-    expect(months.map((month) => month.tiles.length)).toEqual([7, 31, 31, 28, 23]);
-    expect(months.reduce((total, month) => total + month.tiles.length, 0)).toBe(120);
+  it("monta os meses com todas as datas do mês e todos os 120 dias", () => {
+    expect(months.map((month) => month.key)).toEqual(["2026-11", "2026-12", "2027-01", "2027-02", "2027-03"]);
+    expect(months.map((month) => month.cells.length)).toEqual([30, 31, 31, 28, 31]);
+    const tiles = months.flatMap((month) => month.cells.flatMap((cell) => cell.tiles));
+    expect(tiles).toHaveLength(120);
   });
 
-  it("expõe a data curta dd/mm de cada tile", () => {
-    expect(months[0].tiles[0].shortDate).toBe("24/11");
-    expect(months[1].tiles[0].shortDate).toBe("01/12");
+  it("coloca cada data na coluna do seu dia da semana real", () => {
+    const november = months[0];
+
+    expect(november.leadingBlanks).toBe(0);
+    expect(weekdayColumn(november, 27)).toBe(5);
+    expect(weekdayColumn(november, 28)).toBe(6);
+    expect(months[1].leadingBlanks).toBe(2);
+  });
+
+  it("deixa vazias as datas sem dia de estudo", () => {
+    expect(cellOf(months[0], 1)).toMatchObject({ tiles: [], state: null, shortDate: "01/11" });
+    expect(cellOf(months[0], 24).tiles.map((tile) => tile.dayNumber)).toEqual([1]);
+  });
+
+  it("junta na mesma célula os dias de estudo com a mesma data", () => {
+    const sameDate = new Date(Date.UTC(2026, 9, 22));
+    const [october] = buildCalendarMonths(
+      [
+        { dayNumber: 1, scheduledDate: sameDate, isCompleted: true, moduleTitle: "A" },
+        { dayNumber: 2, scheduledDate: sameDate, isCompleted: true, moduleTitle: "A" },
+        { dayNumber: 3, scheduledDate: new Date(Date.UTC(2026, 9, 29)), isCompleted: true, moduleTitle: "A" },
+      ],
+      NOW,
+      TIME_ZONE,
+    );
+
+    expect(cellOf(october, 22).tiles.map((tile) => tile.dayNumber)).toEqual([1, 2]);
+    expect(cellOf(october, 29).tiles.map((tile) => tile.dayNumber)).toEqual([3]);
+    expect(weekdayColumn(october, 22)).toBe(4);
   });
 
   it("formata o nome do mês em português", () => {
@@ -44,35 +75,38 @@ describe("buildCalendarMonths", () => {
     expect(months[4].label).toBe("março de 2027");
   });
 
-  it("calcula os espaços iniciais pelo dia da semana do primeiro dia", () => {
-    expect(months[0].leadingBlanks).toBe(2);
-    expect(months[1].leadingBlanks).toBe(2);
-  });
-
   it("classifica concluído, hoje, atrasado e futuro", () => {
-    const states = buildCalendarMonths(buildDays(5, 0), NOW, TIME_ZONE)[0].tiles;
+    const [november] = buildCalendarMonths(buildDays(5, 0), NOW, TIME_ZONE);
 
-    expect(states.map((tile) => tile.state)).toEqual([
+    expect([24, 25, 26, 27, 28].map((date) => cellOf(november, date).state)).toEqual([
       "overdue",
       "today",
       "future",
       "future",
       "future",
     ]);
-    expect(states[1].isToday).toBe(true);
+    expect(cellOf(november, 25).isToday).toBe(true);
   });
 
   it("mantém o destaque de hoje mesmo quando o dia já foi concluído", () => {
-    const tiles = buildCalendarMonths(buildDays(3, 2), NOW, TIME_ZONE)[0].tiles;
+    const [november] = buildCalendarMonths(buildDays(3, 2), NOW, TIME_ZONE);
 
-    expect(tiles[1].state).toBe("completed");
-    expect(tiles[1].isToday).toBe(true);
+    expect(cellOf(november, 25).state).toBe("completed");
+    expect(cellOf(november, 25).isToday).toBe(true);
   });
 
-  it("não marca como atrasado um dia anterior já concluído", () => {
-    const tiles = buildCalendarMonths(buildDays(3, 1), NOW, TIME_ZONE)[0].tiles;
+  it("dá prioridade ao estado mais urgente quando a célula tem mais de um dia", () => {
+    const today = new Date(Date.UTC(2026, 10, 25));
+    const [november] = buildCalendarMonths(
+      [
+        { dayNumber: 1, scheduledDate: today, isCompleted: true, moduleTitle: "A" },
+        { dayNumber: 2, scheduledDate: today, isCompleted: false, moduleTitle: "A" },
+      ],
+      NOW,
+      TIME_ZONE,
+    );
 
-    expect(tiles[0].state).toBe("completed");
+    expect(cellOf(november, 25).state).toBe("today");
   });
 });
 

@@ -25,6 +25,8 @@ describe("getCalendarOverview", () => {
       { moduleTitle: "B", completed: 0, total: 1, percentage: 0, quiz: noScore, evaluation: null },
     ]);
     expect(overview.progress.completedDays).toBe(1);
-    expect(overview.months[0].tiles[1].isToday).toBe(true);
+    const november25 = overview.months[0].cells[24];
+    expect(november25.isToday).toBe(true);
+    expect(november25.tiles.map((tile) => tile.dayNumber)).toEqual([2]);
   });
 });
