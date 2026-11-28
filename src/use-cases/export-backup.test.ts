@@ -3,6 +3,8 @@ import {
   InMemoryDailyChallengeRepository,
   buildChallenge,
 } from "@/repositories/in-memory-daily-challenge-repository";
+import { InMemoryKanbanCardRepository, buildKanbanCard } from "@/repositories/in-memory-kanban-card-repository";
+import { InMemorySectionWorkRepository, buildSectionWork } from "@/repositories/in-memory-section-work-repository";
 import {
   InMemoryFlashcardRepository,
   buildFlashcard,
@@ -22,15 +24,19 @@ describe("exportBackup", () => {
         studyDays: new InMemoryStudyDayRepository([buildStudyDay({ dayNumber: 1 })]),
         flashcards: new InMemoryFlashcardRepository([buildFlashcard()]),
         challenges: new InMemoryDailyChallengeRepository([buildChallenge()]),
+        kanbanCards: new InMemoryKanbanCardRepository([buildKanbanCard()]),
+        sectionWorks: new InMemorySectionWorkRepository([buildSectionWork()]),
       },
       NOW,
     );
 
-    expect(backup.version).toBe(1);
+    expect(backup.version).toBe(2);
     expect(backup.exportedAt).toBe("2026-11-25T14:30:00.000Z");
     expect(backup.studyDays).toHaveLength(1);
     expect(backup.flashcards).toHaveLength(1);
     expect(backup.challenges).toHaveLength(1);
+    expect(backup.kanbanCards).toHaveLength(1);
+    expect(backup.sectionWorks).toHaveLength(1);
   });
 });
 

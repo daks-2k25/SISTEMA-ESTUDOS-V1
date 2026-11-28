@@ -63,6 +63,33 @@ model DailyChallenge {
   @@index([isCompleted])
 }
 
+model SectionWork {
+  id            String   @id @default(cuid())
+  sectionNumber Int      @unique
+  title         String
+  summary       String
+  repoUrl       String?
+  delivered     Boolean  @default(false)
+  grade         Int?
+  updatedAt     DateTime @updatedAt
+}
+
+model KanbanCard {
+  id           String   @id @default(cuid())
+  title        String
+  description  String?
+  referenceUrl String?
+  sectionKey   String?
+  label        String?
+  labelColor   String?
+  column       String
+  position     Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([column, position])
+}
+
 model LoginAttempt {
   id          String   @id @default(cuid())
   ip          String

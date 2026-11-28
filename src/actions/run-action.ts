@@ -13,7 +13,13 @@ interface RunActionOptions<Schema extends z.ZodType, Output> {
   input: unknown;
   handler: (data: z.infer<Schema>) => Promise<Output>;
   shouldRevalidate?: boolean;
+  revalidate?: string;
   requiresSession?: boolean;
+}
+
+function revalidateAfter(path: string | undefined): void {
+  if (path) revalidatePath(path, "page");
+  else revalidatePath("/", "layout");
 }
 
 function describeError(error: unknown): string {
@@ -37,9 +43,7 @@ export async function runAction<Schema extends z.ZodType, Output>(
 
   try {
     const output = await options.handler(parsed.data);
-    if (options.shouldRevalidate !== false) {
-      revalidatePath("/", "layout");
-    }
+    if (options.shouldRevalidate !== false) revalidateAfter(options.revalidate);
     return actionSuccess(output);
   } catch (error) {
     return actionFailure(describeError(error));

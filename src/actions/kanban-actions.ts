@@ -1,0 +1,95 @@
+"use server";
+
+import { z } from "zod";
+import type { ActionResult } from "@/actions/action-result";
+import { runAction } from "@/actions/run-action";
+import { KANBAN_COLUMN_IDS, LABEL_COLORS } from "@/domain/kanban";
+import { kanbanCardRepository } from "@/lib/repositories";
+import { optionalHttpUrlSchema } from "@/lib/validation";
+import { SECTION_KEYS } from "@/services/roadmap-progress";
+import {
+  createKanbanCard,
+  deleteKanbanCard,
+  moveKanbanCard,
+  updateKanbanCard,
+} from "@/use-cases/kanban";
+
+function optionalText(maxLength: number) {
+  return z
+    .string()
+    .trim()
+    .max(maxLength)
+    .nullable()
+    .transform((value) => (value ? value : null));
+}
+
+const fieldsSchema = z.object({
+  title: z.string().trim().min(1, "O título é obrigatório").max(120),
+  description: optionalText(4000),
+  referenceUrl: optionalHttpUrlSchema,
+  sectionKey: z.enum(SECTION_KEYS as [string, ...string[]]).nullable(),
+  label: optionalText(30),
+  labelColor: z.enum(LABEL_COLORS).nullable(),
+});
+
+const cardIdSchema = z.string().min(1);
+const columnSchema = z.enum(KANBAN_COLUMN_IDS);
+
+const createSchema = z.object({ column: columnSchema, fields: fieldsSchema });
+const updateSchema = z.object({ cardId: cardIdSchema, fields: fieldsSchema });
+const deleteSchema = z.object({ cardId: cardIdSchema });
+const moveSchema = z.object({
+  cardId: cardIdSchema,
+  toColumn: columnSchema,
+  orderedIds: z.array(cardIdSchema).min(1).max(500),
+});
+
+const KANBAN_PATH = "/kanban";
+
+export async function createCard(input: unknown): Promise<ActionResult<null>> {
+  return runAction({
+    schema: createSchema,
+    input,
+    revalidate: KANBAN_PATH,
+    handler: async (data) => {
+      await createKanbanCard(kanbanCardRepository, data.fields, data.column);
+      return null;
+    },
+  });
+}
+
+export async function updateCard(input: unknown): Promise<ActionResult<null>> {
+  return runAction({
+    schema: updateSchema,
+    input,
+    revalidate: KANBAN_PATH,
+    handler: async (data) => {
+      await updateKanbanCard(kanbanCardRepository, data.cardId, data.fields);
+      return null;
+    },
+  });
+}
+
+export async function deleteCard(input: unknown): Promise<ActionResult<null>> {
+  return runAction({
+    schema: deleteSchema,
+    input,
+    revalidate: KANBAN_PATH,
+    handler: async (data) => {
+      await deleteKanbanCard(kanbanCardRepository, data.cardId);
+      return null;
+    },
+  });
+}
+
+export async function moveCard(input: unknown): Promise<ActionResult<null>> {
+  return runAction({
+    schema: moveSchema,
+    input,
+    revalidate: KANBAN_PATH,
+    handler: async (data) => {
+      await moveKanbanCard(kanbanCardRepository, data);
+      return null;
+    },
+  });
+}
