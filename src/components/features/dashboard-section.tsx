@@ -13,14 +13,16 @@ import { ModuleFilter } from "@/components/features/module-filter";
 import { NotesCard } from "@/components/features/notes-card";
 import { OverdueBanner } from "@/components/features/overdue-banner";
 import { ReflectionCard } from "@/components/features/reflection-card";
+import { SectionWorkCard } from "@/components/features/section-work-card";
 import { StudyContentCard } from "@/components/features/study-content-card";
 import { StudySessionCard } from "@/components/features/study-session-card";
 import { CardTitle, GlassCard } from "@/components/ui/glass-card";
 import { APP_TIME_ZONE } from "@/lib/app-config";
 import { formatDateTime } from "@/lib/format";
-import { studyDayRepository } from "@/lib/repositories";
+import { sectionWorkRepository, studyDayRepository } from "@/lib/repositories";
 import { parseRequestedDay } from "@/services/day-selection";
 import { getDashboard } from "@/use-cases/get-dashboard";
+import { getSectionWorkForDay } from "@/use-cases/section-work";
 
 export type DashboardSearchParams = Promise<
   Record<string, string | string[] | undefined>
@@ -57,7 +59,7 @@ export async function DashboardSection({ searchParams }: DashboardSectionProps) 
     return (
       <main className="mx-auto w-full max-w-3xl px-4 py-10">
         <GlassCard>
-          <p className="text-center text-slate-300">
+          <p className="text-center text-ink-soft">
             Nenhum dia encontrado. Rode npm run db:setup para carregar a trilha.
           </p>
         </GlassCard>
@@ -70,6 +72,11 @@ export async function DashboardSection({ searchParams }: DashboardSectionProps) 
   if (requestedDay !== day.dayNumber) {
     redirect(buildCanonicalPath(day.dayNumber, requestedModule));
   }
+
+  const sectionWork = await getSectionWorkForDay(
+    { studyDays: studyDayRepository, sectionWorks: sectionWorkRepository },
+    day.dayNumber,
+  );
 
   const completedAtLabel = day.completedAt
     ? formatDateTime(day.completedAt, APP_TIME_ZONE)
@@ -100,6 +107,7 @@ export async function DashboardSection({ searchParams }: DashboardSectionProps) 
             initialDifficulties={day.difficulties ?? ""}
             feedback={data.scoreFeedback}
           />
+          {sectionWork ? <SectionWorkCard key={"trabalho-" + sectionWork.sectionNumber} work={sectionWork} /> : null}
         </div>
         <div className="flex min-w-0 flex-col gap-6">
           <ChecklistCard
@@ -124,7 +132,7 @@ export async function DashboardSection({ searchParams }: DashboardSectionProps) 
             <GithubCard />
           </Suspense>
           <GlassCard ariaLabel="Navegar pelos dias">
-            <CardTitle icon={<Compass aria-hidden className="size-5 text-violet-300" />}>
+            <CardTitle icon={<Compass aria-hidden className="size-5 text-accent-ink" />}>
               Navegar
             </CardTitle>
             <div className="space-y-5">
