@@ -53,7 +53,7 @@ npm run dev
 | `npx tsc --noEmit` | Checagem de tipos |
 | `npm run lint` | ESLint |
 | `npm run db:setup` | Aplica as migrações e roda o seed |
-| `npm run db:seed` | Roda só o seed (não apaga progresso; sincroniza o conteúdo dos desafios com o plano) |
+| `npm run db:seed` | Roda só o seed (não apaga progresso: sincroniza conteúdo, desafios e o checklist dos dias pendentes, move flashcards que mudaram de dia e carrega os trabalhos das seções) |
 | `npm run db:backup` | Salva um backup JSON do banco em `backups/` |
 | `npm run auth:hash` | Gera o hash da senha de login |
 | `npm run db:reset` | **Apaga o banco inteiro**, reaplica as migrações e roda o seed |
@@ -81,6 +81,13 @@ As aulas já estudadas e as datas reais de conclusão vêm de `STUDIED_LESSON_DA
 
 - No app: botão **Exportar backup (JSON)** no topo do Calendário (rota `/api/backup`, exige login).
 - No terminal: `npm run db:backup` salva o arquivo em `backups/` (pasta ignorada pelo Git).
+
+## Telas
+
+- **Estudar Hoje**: conteúdo do dia, checklist, notas, quiz, sessão de 60 min e, no dia de revisão (ou no último dia) de cada seção, o cartão **Trabalho da seção** com link do repositório, nota e entrega.
+- **Flashcards**, **Desafio do Dia** e **Calendário 120 Dias** (cada data na coluna do seu dia da semana).
+- **Roadmap**: o currículo como mapa, com o progresso de cada seção, o selo "Você está aqui" e o check dos trabalhos entregues.
+- **Kanban**: quadro com as colunas Para estudar, Estudando, Pesquisado e Feito; os cards são arrastáveis, editáveis e removíveis e ficam salvos no banco.
 
 ## Integrações
 

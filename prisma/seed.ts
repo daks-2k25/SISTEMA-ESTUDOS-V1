@@ -3,10 +3,13 @@ import { prisma } from "@/lib/prisma";
 import { PrismaStudyDayRepository } from "@/repositories/prisma-study-day-repository";
 import { PrismaFlashcardRepository } from "@/repositories/prisma-flashcard-repository";
 import { PrismaDailyChallengeRepository } from "@/repositories/prisma-daily-challenge-repository";
+import { PrismaSectionWorkRepository } from "@/repositories/prisma-section-work-repository";
 import type { StudyDayRepository } from "@/repositories/study-day-repository";
 import type { FlashcardRepository } from "@/repositories/flashcard-repository";
 import type { DailyChallengeRepository } from "@/repositories/daily-challenge-repository";
-import type { ChecklistTask } from "@/domain/study-day";
+import type { NewFlashcard } from "@/domain/flashcard";
+import type { ChecklistTask, StudyDay } from "@/domain/study-day";
+import { syncTemplateTasks } from "@/services/checklist";
 import {
   calendarDateFrom,
   completionTimeFrom,
@@ -14,6 +17,7 @@ import {
   studiedDateFor,
 } from "./seed-data/config";
 import { seedPlan } from "./seed-data";
+import { SECTION_WORKS } from "./seed-data/section-works";
 import type { SeedPlanDay } from "./seed-data/types";
 
 interface SeedRepositories {
@@ -54,10 +58,50 @@ function buildChecklist(day: SeedPlanDay, done: boolean): ChecklistTask[] {
   }));
 }
 
+async function syncChecklist(
+  studyDays: StudyDayRepository,
+  studyDay: StudyDay,
+  template: ChecklistTask[],
+): Promise<void> {
+  const synced = syncTemplateTasks(studyDay.checklistTasks, template);
+  if (JSON.stringify(synced) !== JSON.stringify(studyDay.checklistTasks)) {
+    await studyDays.updateChecklist(studyDay.id, synced);
+  }
+}
+
+function questionsUsedOnce(plan: SeedPlanDay[]): Set<string> {
+  const counts = new Map<string, number>();
+  for (const card of plan.flatMap((day) => day.flashcards)) {
+    counts.set(card.question, (counts.get(card.question) ?? 0) + 1);
+  }
+  return new Set([...counts.entries()].filter(([, count]) => count === 1).map(([question]) => question));
+}
+
+async function placeFlashcards(
+  flashcards: FlashcardRepository,
+  studyDayId: string,
+  cards: NewFlashcard[],
+  movableQuestions: Set<string>,
+): Promise<void> {
+  const existing = await flashcards.findByQuestions(cards.map((card) => card.question));
+  const missing: NewFlashcard[] = [];
+
+  for (const card of cards) {
+    const sameQuestion = existing.filter((item) => item.question === card.question);
+    if (sameQuestion.some((item) => item.studyDayId === studyDayId)) continue;
+    const elsewhere = movableQuestions.has(card.question) ? sameQuestion[0] : undefined;
+    if (elsewhere) await flashcards.reassign(elsewhere.id, studyDayId, card.moduleTitle);
+    else missing.push(card);
+  }
+
+  await flashcards.createMany(missing);
+}
+
 async function seedDay(
   repositories: SeedRepositories,
   day: SeedPlanDay,
   now: Date,
+  movableQuestions: Set<string>,
 ): Promise<void> {
   const studiedDates = studiedDatesFor(day, now);
   const studied = studiedDates !== null;
@@ -82,7 +126,12 @@ async function seedDay(
     await applyStudiedDates(repositories.studyDays, studyDay.id, studiedDates);
   }
 
-  await repositories.flashcards.createMissingForStudyDay(
+  if (!studyDay.isCompleted) {
+    await syncChecklist(repositories.studyDays, studyDay, buildChecklist(day, false));
+  }
+
+  await placeFlashcards(
+    repositories.flashcards,
     studyDay.id,
     day.flashcards.map((card) => ({
       studyDayId: studyDay.id,
@@ -92,6 +141,7 @@ async function seedDay(
       codeExample: card.codeExample ?? null,
       nextReviewAt: studied ? now : scheduledDate,
     })),
+    movableQuestions,
   );
 
   await repositories.challenges.syncForStudyDay(
@@ -114,15 +164,22 @@ async function main(): Promise<void> {
     challenges: new PrismaDailyChallengeRepository(prisma),
   };
   const now = new Date();
+  const movableQuestions = questionsUsedOnce(seedPlan);
 
   for (const day of seedPlan) {
-    await seedDay(repositories, day, now);
+    await seedDay(repositories, day, now, movableQuestions);
+  }
+
+  const sectionWorks = new PrismaSectionWorkRepository(prisma);
+  for (const work of SECTION_WORKS) {
+    await sectionWorks.upsertContent(work);
   }
 
   const totals = {
     dias: await repositories.studyDays.count(),
     flashcards: await repositories.flashcards.count(),
     desafios: await repositories.challenges.count(),
+    trabalhos: (await sectionWorks.findAll()).length,
   };
   console.log("Seed concluído:", totals);
 }

@@ -20,8 +20,6 @@ export interface FlashcardRepository {
   create(data: NewFlashcard): Promise<Flashcard>;
   createMany(cards: NewFlashcard[]): Promise<number>;
   updateSchedule(id: string, schedule: FlashcardSchedule): Promise<Flashcard>;
-  createMissingForStudyDay(
-    studyDayId: string,
-    cards: NewFlashcard[],
-  ): Promise<void>;
+  findByQuestions(questions: string[]): Promise<Flashcard[]>;
+  reassign(id: string, studyDayId: string, moduleTitle: string): Promise<void>;
 }

@@ -103,17 +103,12 @@ export class PrismaFlashcardRepository implements FlashcardRepository {
     return toFlashcard(row);
   }
 
-  async createMissingForStudyDay(
-    studyDayId: string,
-    cards: NewFlashcard[],
-  ): Promise<void> {
-    const existing = await this.client.flashcard.findMany({
-      where: { studyDayId },
-      select: { question: true },
-    });
-    const known = new Set(existing.map((card) => card.question));
-    const missing = cards.filter((card) => !known.has(card.question));
-    if (missing.length === 0) return;
-    await this.client.flashcard.createMany({ data: missing });
+  async findByQuestions(questions: string[]): Promise<Flashcard[]> {
+    const rows = await this.client.flashcard.findMany({ where: { question: { in: questions } } });
+    return rows.map(toFlashcard);
+  }
+
+  async reassign(id: string, studyDayId: string, moduleTitle: string): Promise<void> {
+    await this.client.flashcard.update({ where: { id }, data: { studyDayId, moduleTitle } });
   }
 }

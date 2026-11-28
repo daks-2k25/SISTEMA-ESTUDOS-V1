@@ -86,16 +86,13 @@ export class InMemoryFlashcardRepository implements FlashcardRepository {
     return { ...card };
   }
 
-  async createMissingForStudyDay(
-    studyDayId: string,
-    cards: NewFlashcard[],
-  ): Promise<void> {
-    for (const data of cards) {
-      const exists = this.cards.some(
-        (card) => card.studyDayId === studyDayId && card.question === data.question,
-      );
-      if (!exists) await this.create(data);
-    }
+  async findByQuestions(questions: string[]): Promise<Flashcard[]> {
+    return this.cards.filter((card) => questions.includes(card.question)).map((card) => ({ ...card }));
+  }
+
+  async reassign(id: string, studyDayId: string, moduleTitle: string): Promise<void> {
+    const card = this.cards.find((item) => item.id === id);
+    if (card) Object.assign(card, { studyDayId, moduleTitle });
   }
 }
 

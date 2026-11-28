@@ -4,6 +4,7 @@ import {
   addCustomTask,
   countPendingTasks,
   removeCustomTask,
+  syncTemplateTasks,
   toggleTask,
 } from "@/services/checklist";
 
@@ -47,5 +48,24 @@ describe("checklist", () => {
   it("conta as tarefas pendentes", () => {
     expect(countPendingTasks(BASE_TASKS)).toBe(1);
     expect(countPendingTasks([])).toBe(0);
+  });
+});
+
+describe("syncTemplateTasks", () => {
+  it("troca as tarefas do plano, mantém o que já foi feito e as tarefas personalizadas", () => {
+    const current: ChecklistTask[] = [
+      ...BASE_TASKS,
+      { id: "c1", label: "Minha tarefa", done: true, isCustom: true },
+    ];
+    const template: ChecklistTask[] = [
+      { id: "n1", label: "Fazer o desafio", done: false, isCustom: false },
+      { id: "n2", label: "Tarefa nova", done: false, isCustom: false },
+    ];
+
+    expect(syncTemplateTasks(current, template)).toEqual([
+      { id: "n1", label: "Fazer o desafio", done: true, isCustom: false },
+      { id: "n2", label: "Tarefa nova", done: false, isCustom: false },
+      { id: "c1", label: "Minha tarefa", done: true, isCustom: true },
+    ]);
   });
 });

@@ -32,3 +32,9 @@ export function removeCustomTask(
 export function countPendingTasks(tasks: ChecklistTask[]): number {
   return tasks.filter((task) => !task.done).length;
 }
+
+export function syncTemplateTasks(current: ChecklistTask[], template: ChecklistTask[]): ChecklistTask[] {
+  const doneLabels = new Set(current.filter((task) => task.done && !task.isCustom).map((task) => task.label));
+  const customTasks = current.filter((task) => task.isCustom);
+  return [...template.map((task) => ({ ...task, done: doneLabels.has(task.label) })), ...customTasks];
+}
