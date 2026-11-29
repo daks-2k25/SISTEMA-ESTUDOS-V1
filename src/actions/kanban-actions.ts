@@ -2,15 +2,18 @@
 
 import { z } from "zod";
 import type { ActionResult } from "@/actions/action-result";
+import { kanbanColumnSchema, moveToColumnSchema, noteCardSchema } from "@/actions/kanban-schemas";
 import { runAction } from "@/actions/run-action";
-import { KANBAN_COLUMN_IDS, LABEL_COLORS } from "@/domain/kanban";
-import { kanbanCardRepository } from "@/lib/repositories";
+import { LABEL_COLORS } from "@/domain/kanban";
+import { kanbanCardRepository, studyDayRepository } from "@/lib/repositories";
 import { optionalHttpUrlSchema } from "@/lib/validation";
 import { SECTION_KEYS } from "@/services/roadmap-progress";
 import {
   createKanbanCard,
+  createKanbanCardFromNote,
   deleteKanbanCard,
   moveKanbanCard,
+  moveKanbanCardToColumn,
   updateKanbanCard,
 } from "@/use-cases/kanban";
 
@@ -33,14 +36,13 @@ const fieldsSchema = z.object({
 });
 
 const cardIdSchema = z.string().min(1);
-const columnSchema = z.enum(KANBAN_COLUMN_IDS);
 
-const createSchema = z.object({ column: columnSchema, fields: fieldsSchema });
+const createSchema = z.object({ column: kanbanColumnSchema, fields: fieldsSchema });
 const updateSchema = z.object({ cardId: cardIdSchema, fields: fieldsSchema });
 const deleteSchema = z.object({ cardId: cardIdSchema });
 const moveSchema = z.object({
   cardId: cardIdSchema,
-  toColumn: columnSchema,
+  toColumn: kanbanColumnSchema,
   orderedIds: z.array(cardIdSchema).min(1).max(500),
 });
 
@@ -89,6 +91,28 @@ export async function moveCard(input: unknown): Promise<ActionResult<null>> {
     revalidate: KANBAN_PATH,
     handler: async (data) => {
       await moveKanbanCard(kanbanCardRepository, data);
+      return null;
+    },
+  });
+}
+
+export async function createCardFromNote(input: unknown): Promise<ActionResult<null>> {
+  return runAction({
+    schema: noteCardSchema,
+    input,
+    handler: async (data) => {
+      await createKanbanCardFromNote({ kanbanCards: kanbanCardRepository, studyDays: studyDayRepository }, data);
+      return null;
+    },
+  });
+}
+
+export async function moveCardToColumn(input: unknown): Promise<ActionResult<null>> {
+  return runAction({
+    schema: moveToColumnSchema,
+    input,
+    handler: async (data) => {
+      await moveKanbanCardToColumn(kanbanCardRepository, data.cardId, data.toColumn);
       return null;
     },
   });

@@ -1,12 +1,23 @@
-import type { KanbanCard as KanbanCardRow, PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import {
   isKanbanColumnId,
   isLabelColor,
   type KanbanCard,
   type KanbanCardFields,
+  type KanbanCardLink,
+  type KanbanCardOrigin,
   type KanbanColumnId,
 } from "@/domain/kanban";
 import type { KanbanCardRepository } from "@/repositories/kanban-card-repository";
+
+const WITH_ORIGIN = { studyDay: { select: { dayNumber: true } } } satisfies Prisma.KanbanCardInclude;
+
+type KanbanCardRow = Prisma.KanbanCardGetPayload<{ include: typeof WITH_ORIGIN }>;
+
+function toOrigin(row: KanbanCardRow): KanbanCardOrigin | null {
+  if (!row.studyDayId || !row.studyDay) return null;
+  return { studyDayId: row.studyDayId, dayNumber: row.studyDay.dayNumber, sourceLesson: row.sourceLesson };
+}
 
 function toKanbanCard(row: KanbanCardRow): KanbanCard {
   if (!isKanbanColumnId(row.column)) throw new Error("Coluna inválida no card: " + row.column);
@@ -20,6 +31,7 @@ function toKanbanCard(row: KanbanCardRow): KanbanCard {
     labelColor: row.labelColor && isLabelColor(row.labelColor) ? row.labelColor : null,
     column: row.column,
     position: row.position,
+    origin: toOrigin(row),
   };
 }
 
@@ -27,26 +39,46 @@ export class PrismaKanbanCardRepository implements KanbanCardRepository {
   constructor(private readonly client: PrismaClient) {}
 
   async findAll(): Promise<KanbanCard[]> {
-    const rows = await this.client.kanbanCard.findMany({ orderBy: [{ column: "asc" }, { position: "asc" }] });
+    const rows = await this.client.kanbanCard.findMany({
+      include: WITH_ORIGIN,
+      orderBy: [{ column: "asc" }, { position: "asc" }],
+    });
     return rows.map(toKanbanCard);
   }
 
   async findById(id: string): Promise<KanbanCard | null> {
-    const row = await this.client.kanbanCard.findUnique({ where: { id } });
+    const row = await this.client.kanbanCard.findUnique({ where: { id }, include: WITH_ORIGIN });
     return row ? toKanbanCard(row) : null;
+  }
+
+  async findByStudyDayId(studyDayId: string): Promise<KanbanCard[]> {
+    const rows = await this.client.kanbanCard.findMany({
+      where: { studyDayId },
+      include: WITH_ORIGIN,
+      orderBy: { position: "asc" },
+    });
+    return rows.map(toKanbanCard);
   }
 
   countInColumn(column: KanbanColumnId): Promise<number> {
     return this.client.kanbanCard.count({ where: { column } });
   }
 
-  async create(fields: KanbanCardFields, column: KanbanColumnId, position: number): Promise<KanbanCard> {
-    const row = await this.client.kanbanCard.create({ data: { ...fields, column, position } });
+  async create(
+    fields: KanbanCardFields,
+    column: KanbanColumnId,
+    position: number,
+    link?: KanbanCardLink,
+  ): Promise<KanbanCard> {
+    const row = await this.client.kanbanCard.create({
+      data: { ...fields, ...link, column, position },
+      include: WITH_ORIGIN,
+    });
     return toKanbanCard(row);
   }
 
   async update(id: string, fields: KanbanCardFields): Promise<KanbanCard> {
-    const row = await this.client.kanbanCard.update({ where: { id }, data: fields });
+    const row = await this.client.kanbanCard.update({ where: { id }, data: fields, include: WITH_ORIGIN });
     return toKanbanCard(row);
   }
 

@@ -1,11 +1,14 @@
-import type { KanbanCard, KanbanCardFields, KanbanColumnId } from "@/domain/kanban";
+import type { KanbanCard, KanbanCardFields, KanbanCardLink, KanbanColumnId } from "@/domain/kanban";
 import type { KanbanCardRepository } from "@/repositories/kanban-card-repository";
 
 export class InMemoryKanbanCardRepository implements KanbanCardRepository {
   private cards: KanbanCard[];
   private sequence = 0;
 
-  constructor(initialCards: KanbanCard[] = []) {
+  constructor(
+    initialCards: KanbanCard[] = [],
+    private readonly dayNumbers: Record<string, number> = {},
+  ) {
     this.cards = initialCards.map((card) => ({ ...card }));
   }
 
@@ -18,13 +21,23 @@ export class InMemoryKanbanCardRepository implements KanbanCardRepository {
     return card ? { ...card } : null;
   }
 
+  async findByStudyDayId(studyDayId: string): Promise<KanbanCard[]> {
+    return this.cards.filter((card) => card.origin?.studyDayId === studyDayId).map((card) => ({ ...card }));
+  }
+
   async countInColumn(column: KanbanColumnId): Promise<number> {
     return this.cards.filter((card) => card.column === column).length;
   }
 
-  async create(fields: KanbanCardFields, column: KanbanColumnId, position: number): Promise<KanbanCard> {
+  async create(
+    fields: KanbanCardFields,
+    column: KanbanColumnId,
+    position: number,
+    link?: KanbanCardLink,
+  ): Promise<KanbanCard> {
     this.sequence += 1;
-    const card = { ...fields, id: "card-novo-" + this.sequence, column, position };
+    const origin = link ? { ...link, dayNumber: this.dayNumbers[link.studyDayId] ?? 0 } : null;
+    const card = { ...fields, id: "card-novo-" + this.sequence, column, position, origin };
     this.cards.push(card);
     return { ...card };
   }
@@ -61,6 +74,7 @@ export function buildKanbanCard(overrides: Partial<KanbanCard> = {}): KanbanCard
     labelColor: null,
     column: "PARA_ESTUDAR",
     position: 0,
+    origin: null,
     ...overrides,
   };
 }
