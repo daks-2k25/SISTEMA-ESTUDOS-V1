@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { CheckCircle2, Clock, Pause, Play, PlusCircle, RotateCcw } from "lucide-react";
 import { addStudyMinutes } from "@/actions/study-day-actions";
+import { DailyMinimumBadge } from "@/components/features/daily-minimum-badge";
 import { Button } from "@/components/ui/button";
 import { CardTitle, GlassCard } from "@/components/ui/glass-card";
 import { ProgressBar } from "@/components/ui/progress-bar";
@@ -15,6 +16,7 @@ import {
   getSessionState,
   wholeMinutesToRecord,
 } from "@/services/study-session";
+import type { DailyMinimum } from "@/domain/study-activity";
 import { STUDY_DAY_KIND_LABELS, type StudyDayKind } from "@/domain/study-day-kind";
 
 const TICK_INTERVAL_MS = 500;
@@ -32,12 +34,14 @@ interface StudySessionCardProps {
   studyDayId: string;
   kind: StudyDayKind;
   initialMinutesStudied: number;
+  dailyMinimum: DailyMinimum;
 }
 
 export function StudySessionCard({
   studyDayId,
   kind,
   initialMinutesStudied,
+  dailyMinimum,
 }: StudySessionCardProps) {
   const plan = getSessionPlan(kind);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -128,9 +132,13 @@ export function StudySessionCard({
       <CardTitle icon={<Clock aria-hidden className="size-5 text-accent-ink" />}>
         Sessão de 60 min
       </CardTitle>
-      <p className="-mt-2 mb-4 text-sm text-ink-soft">
-        Plano para {STUDY_DAY_KIND_LABELS[kind].toLowerCase()}
-      </p>
+      <div className="-mt-2 mb-4 flex flex-wrap items-center justify-between gap-2 text-sm text-ink-soft">
+        <p>Plano para {STUDY_DAY_KIND_LABELS[kind].toLowerCase()}</p>
+        <span className="inline-flex items-center gap-1.5">
+          Mínimo de hoje
+          <DailyMinimumBadge minimum={dailyMinimum} />
+        </span>
+      </div>
 
       <ol className="mb-5 grid grid-cols-3 gap-2" aria-label="Etapas da sessão">
         {plan.map((stage, index) => {

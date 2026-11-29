@@ -99,7 +99,8 @@ describe("track-study-day", () => {
 
     const reverted = await uncompleteStudyDay(repository, { studyDayId: "dia-1" });
 
-    expect(reverted.isCompleted).toBe(false);
-    expect(reverted.completedAt).toBeNull();
+    expect(reverted.studyDay.isCompleted).toBe(false);
+    expect(reverted.studyDay.completedAt).toBeNull();
+    expect(reverted.previousCompletedAt).toEqual(NOW);
   });
 });

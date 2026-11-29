@@ -73,13 +73,19 @@ export async function completeStudyDay(
   return { studyDay, pendingTasks: countPendingTasks(day.checklistTasks) };
 }
 
+export interface UncompleteDayResult {
+  studyDay: StudyDay;
+  previousCompletedAt: Date | null;
+}
+
 export async function uncompleteStudyDay(
   repository: StudyDayRepository,
   input: { studyDayId: string },
-): Promise<StudyDay> {
+): Promise<UncompleteDayResult> {
   const day = await requireStudyDay(repository, input.studyDayId);
-  return repository.updateCompletion(day.id, {
+  const studyDay = await repository.updateCompletion(day.id, {
     isCompleted: false,
     completedAt: null,
   });
+  return { studyDay, previousCompletedAt: day.completedAt };
 }

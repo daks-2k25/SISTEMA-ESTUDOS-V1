@@ -1,34 +1,18 @@
-import { addDays, startOfCalendarDay } from "@/services/dates";
+import { calendarDateKey, previousDateKey } from "@/services/dates";
 
-export function calculateStreak(
-  completionDates: Date[],
-  now: Date,
-  timeZone: string,
-): number {
-  const completedDays = new Set(
-    completionDates.map((date) => startOfCalendarDay(date, timeZone).getTime()),
-  );
-  const today = startOfCalendarDay(now, timeZone);
-  const yesterday = addDays(today, -1);
-
-  let cursor = completedDays.has(today.getTime()) ? today : yesterday;
+export function countConsecutiveDays(dateKeys: ReadonlySet<string>, todayKey: string): number {
+  let cursor = dateKeys.has(todayKey) ? todayKey : previousDateKey(todayKey);
   let streak = 0;
 
-  while (completedDays.has(cursor.getTime())) {
+  while (dateKeys.has(cursor)) {
     streak += 1;
-    cursor = addDays(cursor, -1);
+    cursor = previousDateKey(cursor);
   }
 
   return streak;
 }
 
-export function calculateStudyStreak(
-  days: Array<{ completedAt: Date | null }>,
-  now: Date,
-  timeZone: string,
-): number {
-  const completionDates = days
-    .map((day) => day.completedAt)
-    .filter((date): date is Date => date !== null);
-  return calculateStreak(completionDates, now, timeZone);
+export function calculateStreak(dates: Date[], now: Date, timeZone: string): number {
+  const dateKeys = new Set(dates.map((date) => calendarDateKey(date, timeZone)));
+  return countConsecutiveDays(dateKeys, calendarDateKey(now, timeZone));
 }

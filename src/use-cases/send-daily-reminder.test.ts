@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Notifier } from "@/domain/notifier";
 import { InMemoryFlashcardRepository } from "@/repositories/in-memory-flashcard-repository";
+import { InMemoryStudyActivityRepository } from "@/repositories/in-memory-study-activity-repository";
 import {
   InMemoryStudyDayRepository,
   buildStudyDay,
@@ -17,6 +18,7 @@ function createRepositories(isCompleted: boolean) {
       buildStudyDay({ dayNumber: 7, courseLesson: 7, topicTitle: "Closures", scheduledDate: TODAY, isCompleted }),
     ]),
     flashcards: new InMemoryFlashcardRepository(),
+    studyActivities: new InMemoryStudyActivityRepository(),
   };
 }
 

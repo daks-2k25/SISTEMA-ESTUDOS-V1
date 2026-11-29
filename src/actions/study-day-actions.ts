@@ -3,7 +3,8 @@
 import { z } from "zod";
 import type { ActionResult } from "@/actions/action-result";
 import { runAction } from "@/actions/run-action";
-import { studyDayRepository } from "@/lib/repositories";
+import { APP_TIME_ZONE } from "@/lib/app-config";
+import { studyActivityRepository, studyDayRepository } from "@/lib/repositories";
 import { MAX_CUSTOM_TASK_LENGTH } from "@/services/checklist";
 import { MAX_DIFFICULTIES_LENGTH, MAX_QUIZ_SCORE } from "@/services/quiz";
 import {
@@ -18,6 +19,9 @@ import {
   saveStudyNotes,
   uncompleteStudyDay,
 } from "@/use-cases/track-study-day";
+import { recordDayCompletionChange, recordStudyMinutes } from "@/use-cases/study-activity";
+
+const activityRepositories = { studyDays: studyDayRepository, studyActivities: studyActivityRepository };
 
 const studyDayIdSchema = z.string().min(1);
 
@@ -123,6 +127,7 @@ export async function addStudyMinutes(
     shouldRevalidate: false,
     handler: async (data) => {
       const updated = await addStudyMinutesUseCase(studyDayRepository, data);
+      await recordStudyMinutes(studyActivityRepository, data.minutes, new Date(), APP_TIME_ZONE);
       return { minutesStudied: updated.minutesStudied };
     },
   });
@@ -135,7 +140,9 @@ export async function completeDay(
     schema: dayReferenceSchema,
     input,
     handler: async (data) => {
-      const result = await completeStudyDay(studyDayRepository, data, new Date());
+      const now = new Date();
+      const result = await completeStudyDay(studyDayRepository, data, now);
+      await recordDayCompletionChange(activityRepositories, now, APP_TIME_ZONE);
       return { pendingTasks: result.pendingTasks };
     },
   });
@@ -148,7 +155,8 @@ export async function uncompleteDay(
     schema: dayReferenceSchema,
     input,
     handler: async (data) => {
-      await uncompleteStudyDay(studyDayRepository, data);
+      const result = await uncompleteStudyDay(studyDayRepository, data);
+      await recordDayCompletionChange(activityRepositories, result.previousCompletedAt ?? new Date(), APP_TIME_ZONE);
       return null;
     },
   });

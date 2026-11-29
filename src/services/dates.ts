@@ -13,3 +13,11 @@ export function startOfCalendarDay(now: Date, timeZone: string): Date {
 export function addDays(date: Date, amount: number): Date {
   return new Date(date.getTime() + amount * MILLISECONDS_PER_DAY);
 }
+
+export function calendarDateKey(date: Date, timeZone: string): string {
+  return startOfCalendarDay(date, timeZone).toISOString().slice(0, 10);
+}
+
+export function previousDateKey(dateKey: string): string {
+  return addDays(new Date(dateKey + "T00:00:00.000Z"), -1).toISOString().slice(0, 10);
+}

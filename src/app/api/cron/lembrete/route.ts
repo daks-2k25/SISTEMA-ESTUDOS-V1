@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { APP_TIME_ZONE } from "@/lib/app-config";
 import { configuredNotifiers } from "@/lib/integrations";
 import { readIntegrationsConfig } from "@/lib/integrations-config";
-import { flashcardRepository, studyDayRepository } from "@/lib/repositories";
+import { flashcardRepository, studyActivityRepository, studyDayRepository } from "@/lib/repositories";
 import { bearerToken, secretsMatch } from "@/services/secret-compare";
 import { sendDailyReminder } from "@/use-cases/send-daily-reminder";
 
@@ -20,7 +20,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   }
 
   const result = await sendDailyReminder(
-    { studyDays: studyDayRepository, flashcards: flashcardRepository },
+    { studyDays: studyDayRepository, flashcards: flashcardRepository, studyActivities: studyActivityRepository },
     configuredNotifiers(),
     new Date(),
     APP_TIME_ZONE,

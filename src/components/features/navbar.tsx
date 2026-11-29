@@ -3,11 +3,12 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Flame, LogOut } from "lucide-react";
 import { logoutAction } from "@/actions/auth-actions";
+import { DailyMinimumBadge } from "@/components/features/daily-minimum-badge";
 import { NavTabs } from "@/components/features/nav-tabs";
 import { ThemeToggle } from "@/components/features/theme-toggle";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { APP_TIME_ZONE } from "@/lib/app-config";
-import { flashcardRepository, studyDayRepository } from "@/lib/repositories";
+import { flashcardRepository, studyActivityRepository, studyDayRepository } from "@/lib/repositories";
 import { isAuthenticated } from "@/lib/session";
 import { getNavbarSummary } from "@/use-cases/get-navbar-summary";
 
@@ -63,11 +64,11 @@ export async function Navbar() {
   if (!(await isAuthenticated())) return null;
 
   const summary = await getNavbarSummary(
-    { studyDays: studyDayRepository, flashcards: flashcardRepository },
+    { studyDays: studyDayRepository, flashcards: flashcardRepository, studyActivities: studyActivityRepository },
     new Date(),
     APP_TIME_ZONE,
   );
-  const { progress, streak, dueFlashcards } = summary;
+  const { progress, streak, dailyMinimum, dueFlashcards } = summary;
 
   return (
     <NavbarFrame>
@@ -81,12 +82,15 @@ export async function Navbar() {
             <span className="whitespace-nowrap text-ink-soft">
               Aula {progress.completedLessons} / {progress.totalLessons}
             </span>
-            <span
-              className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-warning"
-              title="Dias consecutivos concluídos"
-            >
-              <Flame aria-hidden className="size-4" />
-              {streak} {streak === 1 ? "dia" : "dias"}
+            <span className="inline-flex items-center gap-2">
+              <span
+                className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-warning"
+                title="Dias seguidos em que você cumpriu o mínimo"
+              >
+                <Flame aria-hidden className="size-4" />
+                {streak} {streak === 1 ? "dia" : "dias"}
+              </span>
+              <DailyMinimumBadge minimum={dailyMinimum} />
             </span>
           </div>
           <ProgressBar
