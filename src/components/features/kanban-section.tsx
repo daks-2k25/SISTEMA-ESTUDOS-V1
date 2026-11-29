@@ -1,12 +1,14 @@
 import { connection } from "next/server";
-import { SquareKanban } from "lucide-react";
+import { Lightbulb, SquareKanban } from "lucide-react";
+import { IdeaBoard } from "@/components/features/ideas/idea-board";
 import { KanbanBoard } from "@/components/features/kanban/kanban-board";
-import { kanbanCardRepository } from "@/lib/repositories";
+import { ideaCardRepository, kanbanCardRepository } from "@/lib/repositories";
+import { getIdeaBoard } from "@/use-cases/ideas";
 import { getKanbanBoard } from "@/use-cases/kanban";
 
 export async function KanbanSection() {
   await connection();
-  const board = await getKanbanBoard(kanbanCardRepository);
+  const [board, ideas] = await Promise.all([getKanbanBoard(kanbanCardRepository), getIdeaBoard(ideaCardRepository)]);
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6">
@@ -19,7 +21,25 @@ export async function KanbanSection() {
           Marque o que você vai estudar, está estudando, já pesquisou e já fez. Arraste os cards entre as colunas.
         </p>
       </header>
-      <KanbanBoard initialBoard={board} />
+      <section aria-labelledby="quadro-estudos" className="space-y-4">
+        <h2 id="quadro-estudos" className="sr-only">
+          Quadro de estudos
+        </h2>
+        <KanbanBoard initialBoard={board} />
+      </section>
+      <section aria-labelledby="quadro-ideias" className="mt-6 space-y-4 border-t border-dashed border-line pt-8">
+        <header className="space-y-2">
+          <h2
+            id="quadro-ideias"
+            className="glitch-title flex items-center gap-2 text-xl font-extrabold tracking-tight text-ink uppercase sm:text-2xl"
+          >
+            <Lightbulb aria-hidden className="size-6 text-accent-ink" />
+            Ideias e automações
+          </h2>
+          <p className="text-sm text-ink-soft">Anote o que você quer construir no app. Arraste entre as colunas.</p>
+        </header>
+        <IdeaBoard initialBoard={ideas} />
+      </section>
     </main>
   );
 }

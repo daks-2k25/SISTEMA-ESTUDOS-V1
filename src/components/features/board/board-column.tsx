@@ -1,22 +1,22 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { Plus } from "lucide-react";
-import { KanbanCardItem } from "@/components/features/kanban/kanban-card-item";
-import type { KanbanCard, KanbanColumnId } from "@/domain/kanban";
 import { cn } from "@/lib/cn";
 
-interface KanbanColumnProps {
-  columnId: KanbanColumnId;
+interface BoardColumnProps {
+  columnId: string;
   label: string;
-  cards: KanbanCard[];
-  onCreate: (column: KanbanColumnId) => void;
-  onEdit: (card: KanbanCard) => void;
-  onDelete: (card: KanbanCard) => void;
+  count: number;
+  cardIds: string[];
+  notice?: ReactNode;
+  onCreate: () => void;
+  children: ReactNode;
 }
 
-export function KanbanColumn({ columnId, label, cards, onCreate, onEdit, onDelete }: KanbanColumnProps) {
+export function BoardColumn({ columnId, label, count, cardIds, notice, onCreate, children }: BoardColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: columnId });
 
   return (
@@ -28,24 +28,23 @@ export function KanbanColumn({ columnId, label, cards, onCreate, onEdit, onDelet
       )}
     >
       <header className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="hud-label font-mono text-xs font-bold tracking-[0.14em] text-ink uppercase">
-          {label} <span className="text-ink-faint">({cards.length})</span>
-        </h2>
+        <h3 className="hud-label font-mono text-xs font-bold tracking-[0.14em] text-ink uppercase">
+          {label} <span className="text-ink-faint">({count})</span>
+        </h3>
         <button
           type="button"
-          onClick={() => onCreate(columnId)}
+          onClick={onCreate}
           aria-label={"Novo card em " + label}
-          className="inline-flex size-8 items-center justify-center rounded-sm bg-accent text-on-accent transition hover:brightness-110"
+          className="inline-flex size-8 items-center justify-center rounded-sm bg-accent text-on-accent transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <Plus aria-hidden className="size-4" />
         </button>
       </header>
-      <SortableContext items={cards.map((card) => card.id)} strategy={verticalListSortingStrategy}>
+      {notice}
+      <SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
         <div ref={setNodeRef} className="flex flex-1 flex-col gap-2">
-          {cards.map((card) => (
-            <KanbanCardItem key={card.id} card={card} onEdit={onEdit} onDelete={onDelete} />
-          ))}
-          {cards.length === 0 ? (
+          {children}
+          {cardIds.length === 0 ? (
             <p className="flex flex-1 items-center justify-center rounded-md border border-dashed border-line p-4 text-center text-sm text-ink-faint">
               Solte um card aqui
             </p>

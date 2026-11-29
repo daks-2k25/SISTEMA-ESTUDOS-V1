@@ -1,27 +1,45 @@
-import { isKanbanColumnId, type KanbanBoard, type KanbanCard, type KanbanColumnId } from "@/domain/kanban";
-
-export function findColumnOf(board: KanbanBoard, cardId: string): KanbanColumnId | null {
-  const entry = Object.entries(board).find(([, cards]) => cards.some((card) => card.id === cardId));
-  return entry && isKanbanColumnId(entry[0]) ? entry[0] : null;
+export interface BoardCard<Column extends string> {
+  id: string;
+  column: Column;
 }
 
-function targetColumn(board: KanbanBoard, overId: string): KanbanColumnId | null {
-  return isKanbanColumnId(overId) ? overId : findColumnOf(board, overId);
+export type BoardState<Column extends string, Card extends BoardCard<Column>> = Record<Column, Card[]>;
+
+function columnsOf<Column extends string, Card extends BoardCard<Column>>(board: BoardState<Column, Card>): Column[] {
+  return Object.keys(board) as Column[];
 }
 
-function insertionIndex(cards: KanbanCard[], overId: string): number {
+export function findColumnOf<Column extends string, Card extends BoardCard<Column>>(
+  board: BoardState<Column, Card>,
+  cardId: string,
+): Column | null {
+  return columnsOf(board).find((column) => board[column].some((card) => card.id === cardId)) ?? null;
+}
+
+function targetColumn<Column extends string, Card extends BoardCard<Column>>(
+  board: BoardState<Column, Card>,
+  overId: string,
+): Column | null {
+  return columnsOf(board).find((column) => column === overId) ?? findColumnOf(board, overId);
+}
+
+function insertionIndex<Card extends { id: string }>(cards: Card[], overId: string): number {
   const index = cards.findIndex((card) => card.id === overId);
   return index === -1 ? cards.length : index;
 }
 
-function reorder(cards: KanbanCard[], fromIndex: number, toIndex: number): KanbanCard[] {
+function reorder<Card>(cards: Card[], fromIndex: number, toIndex: number): Card[] {
   const result = [...cards];
   const [moved] = result.splice(fromIndex, 1);
   result.splice(toIndex, 0, moved);
   return result;
 }
 
-export function moveCardLocally(board: KanbanBoard, activeId: string, overId: string): KanbanBoard {
+export function moveCardLocally<Column extends string, Card extends BoardCard<Column>>(
+  board: BoardState<Column, Card>,
+  activeId: string,
+  overId: string,
+): BoardState<Column, Card> {
   const from = findColumnOf(board, activeId);
   const to = targetColumn(board, overId);
   if (!from || !to) return board;
@@ -38,4 +56,20 @@ export function moveCardLocally(board: KanbanBoard, activeId: string, overId: st
   const toCards = [...board[to]];
   toCards.splice(insertionIndex(toCards, overId), 0, moved);
   return { ...board, [from]: fromCards.filter((card) => card.id !== activeId), [to]: toCards };
+}
+
+export function moveCardToColumnLocally<Column extends string, Card extends BoardCard<Column>>(
+  board: BoardState<Column, Card>,
+  cardId: string,
+  toColumn: NoInfer<Column>,
+): BoardState<Column, Card> {
+  const from = findColumnOf(board, cardId);
+  if (!from || from === toColumn) return board;
+  const card = board[from].find((item) => item.id === cardId);
+  if (!card) return board;
+  return {
+    ...board,
+    [from]: board[from].filter((item) => item.id !== cardId),
+    [toColumn]: [...board[toColumn], { ...card, column: toColumn }],
+  };
 }
