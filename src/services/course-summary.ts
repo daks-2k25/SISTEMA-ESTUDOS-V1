@@ -1,6 +1,8 @@
+import { errorCategoryLabel } from "@/domain/error-note";
 import type { StudyDay } from "@/domain/study-day";
 import { calculateModuleProgress } from "@/services/calendar";
 import { chooseDayNumber } from "@/services/day-selection";
+import type { RankedError } from "@/services/error-notes";
 import { calculateProgress } from "@/services/progress";
 import {
   EVALUATION_PASSING_SCORE,
@@ -28,6 +30,7 @@ export interface SummaryContext {
   dueFlashcards: number;
   overdueFlashcards: number;
   streak: number;
+  frequentErrors: RankedError[];
 }
 
 const STATUS_MARK: Record<ScoreStatus, string> = {
@@ -93,6 +96,12 @@ function difficultiesSection(days: SummaryDay[]): string[] {
     .map((day) => "- " + describeDay(day) + ": " + (day.difficulties ?? "").replace(/\s+/g, " "));
 }
 
+function frequentErrorsSection(errors: RankedError[]): string[] {
+  return errors.map(
+    (error) => "- " + error.title + " (" + errorCategoryLabel(error.category) + "): repetiu " + error.timesRepeated + "x",
+  );
+}
+
 function section(title: string, lines: string[], emptyText: string): string {
   return "## " + title + "\n" + (lines.length > 0 ? lines.join("\n") : emptyText);
 }
@@ -106,5 +115,6 @@ export function buildCourseSummary(context: SummaryContext): string {
     section("Média do quiz por módulo (meta " + QUIZ_TARGET + "%)", moduleAveragesSection(days), "Nenhuma nota registrada."),
     section("Avaliações (mínimo " + EVALUATION_PASSING_SCORE + ")", evaluationsSection(days), "Nenhuma avaliação com nota."),
     section("Dificuldades registradas", difficultiesSection(days), "Nenhuma."),
+    section("Erros mais frequentes", frequentErrorsSection(context.frequentErrors), "Nenhum erro registrado."),
   ].join("\n\n") + "\n";
 }

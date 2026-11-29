@@ -144,7 +144,7 @@ export function FlashcardsStudy({ cards }: FlashcardsStudyProps) {
         className="min-h-80 p-6 sm:p-10"
       >
         <Badge tone="highlight">{current.moduleTitle}</Badge>
-        <p className="mt-5 text-2xl font-bold leading-snug text-ink sm:text-3xl">
+        <p className="mt-5 text-2xl font-bold leading-snug break-words whitespace-pre-line text-ink sm:text-3xl">
           {current.question}
         </p>
 

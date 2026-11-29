@@ -1,6 +1,11 @@
 import { APP_TIME_ZONE } from "@/lib/app-config";
 import { rejectUnlessLoggedIn } from "@/lib/http";
-import { flashcardRepository, studyDayRepository } from "@/lib/repositories";
+import {
+  errorNoteRepository,
+  flashcardRepository,
+  studyActivityRepository,
+  studyDayRepository,
+} from "@/lib/repositories";
 import { getCourseSummary } from "@/use-cases/get-course-summary";
 
 export async function GET(): Promise<Response> {
@@ -8,7 +13,7 @@ export async function GET(): Promise<Response> {
   if (rejection) return rejection;
 
   const summary = await getCourseSummary(
-    { studyDays: studyDayRepository, flashcards: flashcardRepository },
+    { studyDays: studyDayRepository, flashcards: flashcardRepository, studyActivities: studyActivityRepository, errorNotes: errorNoteRepository },
     new Date(),
     APP_TIME_ZONE,
   );

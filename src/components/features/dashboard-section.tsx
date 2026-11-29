@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Compass } from "lucide-react";
 import { ChecklistCard } from "@/components/features/checklist-card";
 import { CompleteDayCard } from "@/components/features/complete-day-card";
+import { DayCardsCard } from "@/components/features/day-cards-card";
 import { DayHeader } from "@/components/features/day-header";
 import { DayNavigator } from "@/components/features/day-navigator";
 import { GithubCard, GithubCardFallback } from "@/components/features/github-card";
@@ -19,10 +20,17 @@ import { StudySessionCard } from "@/components/features/study-session-card";
 import { CardTitle, GlassCard } from "@/components/ui/glass-card";
 import { APP_TIME_ZONE } from "@/lib/app-config";
 import { formatDateTime } from "@/lib/format";
-import { sectionWorkRepository, studyDayRepository } from "@/lib/repositories";
+import {
+  kanbanCardRepository,
+  sectionWorkRepository,
+  studyActivityRepository,
+  studyDayRepository,
+} from "@/lib/repositories";
 import { parseRequestedDay } from "@/services/day-selection";
 import { getDashboard } from "@/use-cases/get-dashboard";
+import { listKanbanCardsForStudyDay } from "@/use-cases/kanban";
 import { getSectionWorkForDay } from "@/use-cases/section-work";
+import { calculateStreak } from "@/use-cases/study-activity";
 
 export type DashboardSearchParams = Promise<
   Record<string, string | string[] | undefined>
@@ -73,10 +81,11 @@ export async function DashboardSection({ searchParams }: DashboardSectionProps) 
     redirect(buildCanonicalPath(day.dayNumber, requestedModule));
   }
 
-  const sectionWork = await getSectionWorkForDay(
-    { studyDays: studyDayRepository, sectionWorks: sectionWorkRepository },
-    day.dayNumber,
-  );
+  const [sectionWork, dayCards, streakStatus] = await Promise.all([
+    getSectionWorkForDay({ studyDays: studyDayRepository, sectionWorks: sectionWorkRepository }, day.dayNumber),
+    listKanbanCardsForStudyDay(kanbanCardRepository, day.id),
+    calculateStreak({ studyDays: studyDayRepository, studyActivities: studyActivityRepository }, new Date(), APP_TIME_ZONE),
+  ]);
 
   const completedAtLabel = day.completedAt
     ? formatDateTime(day.completedAt, APP_TIME_ZONE)
@@ -100,12 +109,15 @@ export async function DashboardSection({ searchParams }: DashboardSectionProps) 
             studyDayId={day.id}
             initialNotes={day.notes ?? ""}
           />
+          <DayCardsCard cards={dayCards} />
           <ReflectionCard
             key={"reflexao-" + day.id}
             studyDayId={day.id}
             initialQuizScore={day.quizScore}
             initialDifficulties={day.difficulties ?? ""}
             feedback={data.scoreFeedback}
+            quizHref={day.quizContent ? "/quiz/" + day.dayNumber : null}
+            dayNumber={day.dayNumber}
           />
           {sectionWork ? <SectionWorkCard key={"trabalho-" + sectionWork.sectionNumber} work={sectionWork} /> : null}
         </div>
@@ -120,6 +132,7 @@ export async function DashboardSection({ searchParams }: DashboardSectionProps) 
             studyDayId={day.id}
             kind={day.kind}
             initialMinutesStudied={day.minutesStudied}
+            dailyMinimum={streakStatus.today}
           />
           <CompleteDayCard
             key={day.id}
