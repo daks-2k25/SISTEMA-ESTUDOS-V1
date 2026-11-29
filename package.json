@@ -10,6 +10,7 @@
     "db:generate": "prisma generate",
     "db:setup": "prisma migrate deploy && npm run db:seed",
     "db:seed": "tsx prisma/seed.ts",
+    "seed:prompts": "tsx scripts/seed-prompts.ts",
     "db:reset": "prisma migrate reset --force && npm run db:seed",
     "auth:hash": "tsx scripts/hash-password.ts",
     "db:backup": "tsx scripts/backup-database.ts",

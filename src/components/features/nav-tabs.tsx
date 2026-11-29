@@ -1,11 +1,32 @@
 "use client";
 
-import { CalendarDays, Code2, Layers, Map as MapIcon, NotebookPen, SquareKanban } from "lucide-react";
+import {
+  BookX,
+  CalendarDays,
+  Code2,
+  FileUp,
+  Layers,
+  ListChecks,
+  Map as MapIcon,
+  MessageSquareText,
+  NotebookPen,
+  SquareKanban,
+  Upload,
+} from "lucide-react";
+import { MoreMenu, type MoreMenuItem } from "@/components/features/more-menu";
 import { Tabs, type TabItem } from "@/components/ui/tabs";
 
 interface NavTabsProps {
   dueFlashcards: number;
 }
+
+const MORE_ITEMS: MoreMenuItem[] = [
+  { href: "/quiz", label: "Quiz", icon: ListChecks },
+  { href: "/quiz/importar", label: "Importar quiz", icon: FileUp },
+  { href: "/erros", label: "Caderno de erros", icon: BookX },
+  { href: "/prompts", label: "Prompts", icon: MessageSquareText },
+  { href: "/flashcards/importar", label: "Importar flashcards", icon: Upload },
+];
 
 export function NavTabs({ dueFlashcards }: NavTabsProps) {
   const items: TabItem[] = [
@@ -22,5 +43,12 @@ export function NavTabs({ dueFlashcards }: NavTabsProps) {
     { href: "/kanban", label: "Kanban", icon: SquareKanban },
   ];
 
-  return <Tabs items={items} ariaLabel="Navegação principal" />;
+  return (
+    <div className="flex items-start gap-2">
+      <div className="min-w-0 flex-1">
+        <Tabs items={items} ariaLabel="Navegação principal" />
+      </div>
+      <MoreMenu items={MORE_ITEMS} />
+    </div>
+  );
 }
