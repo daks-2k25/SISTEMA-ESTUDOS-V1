@@ -7,6 +7,7 @@ import type {
   StudyDaySummary,
   StudyDayWithRelations,
 } from "@/domain/study-day";
+import type { Quiz } from "@/domain/quiz";
 
 export interface CompletionUpdate {
   isCompleted: boolean;
@@ -26,4 +27,6 @@ export interface StudyDayRepository {
   addMinutesStudied(id: string, minutes: number): Promise<StudyDay>;
   updateCompletion(id: string, update: CompletionUpdate): Promise<StudyDay>;
   updateScheduledDates(updates: ScheduledDateUpdate[]): Promise<void>;
+  findWithQuiz(): Promise<StudyDay[]>;
+  updateQuizContent(id: string, quiz: Quiz | null): Promise<void>;
 }

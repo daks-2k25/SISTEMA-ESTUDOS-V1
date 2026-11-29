@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { quizSchema, type Quiz } from "@/domain/quiz";
 import type { ChecklistTask } from "@/domain/study-day";
 
 const stringListSchema = z.array(z.string());
@@ -26,4 +27,22 @@ export function parseChecklist(raw: string): ChecklistTask[] {
 
 export function serializeChecklist(tasks: ChecklistTask[]): string {
   return JSON.stringify(tasks);
+}
+
+function readJson(raw: string): unknown {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+export function parseQuiz(raw: string | null): Quiz | null {
+  if (!raw) return null;
+  const parsed = quizSchema.safeParse(readJson(raw));
+  return parsed.success ? parsed.data : null;
+}
+
+export function serializeQuiz(quiz: Quiz | null): string | null {
+  return quiz ? JSON.stringify(quiz) : null;
 }

@@ -15,10 +15,13 @@ import type {
 } from "@/repositories/study-day-repository";
 import {
   parseChecklist,
+  parseQuiz,
   parseStringList,
   serializeChecklist,
+  serializeQuiz,
   serializeStringList,
 } from "@/lib/json-mappers";
+import type { Quiz } from "@/domain/quiz";
 import { toFlashcard } from "@/repositories/flashcard-mapper";
 import { toDailyChallenge } from "@/repositories/daily-challenge-mapper";
 
@@ -55,6 +58,7 @@ function toStudyDay(row: StudyDayRow): StudyDay {
     notes: row.notes,
     quizScore: row.quizScore,
     difficulties: row.difficulties,
+    quizContent: parseQuiz(row.quizContent),
   };
 }
 
@@ -183,6 +187,18 @@ export class PrismaStudyDayRepository implements StudyDayRepository {
       FROM unnest(${ids}::text[], ${dates}::text[]) AS updated(id, scheduled_date)
       WHERE day.id = updated.id
     `;
+  }
+
+  async findWithQuiz(): Promise<StudyDay[]> {
+    const rows = await this.client.studyDay.findMany({
+      where: { quizContent: { not: null } },
+      orderBy: { dayNumber: "asc" },
+    });
+    return rows.map(toStudyDay);
+  }
+
+  async updateQuizContent(id: string, quiz: Quiz | null): Promise<void> {
+    await this.client.studyDay.update({ where: { id }, data: { quizContent: serializeQuiz(quiz) } });
   }
 
   async updateChecklist(id: string, tasks: ChecklistTask[]): Promise<StudyDay> {

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
-import { ClipboardCheck, Save } from "lucide-react";
+import Link from "next/link";
+import { BookX, ClipboardCheck, ListChecks, Save } from "lucide-react";
 import { saveReflection } from "@/actions/study-day-actions";
 import { Button } from "@/components/ui/button";
 import { CardTitle, GlassCard } from "@/components/ui/glass-card";
@@ -13,6 +14,8 @@ interface ReflectionCardProps {
   initialQuizScore: number | null;
   initialDifficulties: string;
   feedback: ScoreFeedback;
+  quizHref: string | null;
+  dayNumber: number;
 }
 
 const FIELD_CLASS =
@@ -46,6 +49,8 @@ export function ReflectionCard({
   initialQuizScore,
   initialDifficulties,
   feedback,
+  quizHref,
+  dayNumber,
 }: ReflectionCardProps) {
   const [message, setMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -66,7 +71,20 @@ export function ReflectionCard({
 
   return (
     <GlassCard ariaLabel="Quiz e dificuldades">
-      <CardTitle icon={<ClipboardCheck aria-hidden className="size-5 text-accent-ink" />}>
+      <CardTitle
+        icon={<ClipboardCheck aria-hidden className="size-5 text-accent-ink" />}
+        action={
+          quizHref ? (
+            <Link
+              href={quizHref}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-accent px-3 text-sm font-semibold text-on-accent transition hover:brightness-110"
+            >
+              <ListChecks aria-hidden className="size-4" />
+              Fazer quiz
+            </Link>
+          ) : null
+        }
+      >
         Quiz e dificuldades
       </CardTitle>
 
@@ -113,6 +131,13 @@ export function ReflectionCard({
           <Button type="submit" icon={Save} size="md" loading={isPending}>
             Salvar registro
           </Button>
+          <Link
+            href={"/erros?dia=" + dayNumber + "#registrar"}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-line bg-surface-2 px-4 text-sm font-semibold text-ink transition hover:border-ink/40"
+          >
+            <BookX aria-hidden className="size-4" />
+            Registrar erro
+          </Link>
           {message ? (
             <p role="status" className="text-sm font-semibold text-ink">
               {message}

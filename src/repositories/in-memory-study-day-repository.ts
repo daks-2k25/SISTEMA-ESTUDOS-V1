@@ -1,3 +1,4 @@
+import type { Quiz } from "@/domain/quiz";
 import type {
   ChecklistTask,
   DayReflection,
@@ -24,7 +25,8 @@ export class InMemoryStudyDayRepository implements StudyDayRepository {
   }
 
   async findById(id: string): Promise<StudyDay | null> {
-    return this.days.find((day) => day.id === id) ?? null;
+    const day = this.days.find((item) => item.id === id);
+    return day ? { ...day } : null;
   }
 
   async findByDayNumber(
@@ -55,6 +57,7 @@ export class InMemoryStudyDayRepository implements StudyDayRepository {
       notes: null,
       quizScore: null,
       difficulties: null,
+      quizContent: null,
     };
     this.days.push(created);
     return created;
@@ -93,6 +96,14 @@ export class InMemoryStudyDayRepository implements StudyDayRepository {
     }
   }
 
+  async findWithQuiz(): Promise<StudyDay[]> {
+    return this.days.filter((day) => day.quizContent !== null).map((day) => ({ ...day }));
+  }
+
+  async updateQuizContent(id: string, quiz: Quiz | null): Promise<void> {
+    this.update(id, { quizContent: quiz });
+  }
+
   private require(id: string): StudyDay {
     const day = this.days.find((item) => item.id === id);
     if (!day) throw new Error("Dia não encontrado: " + id);
@@ -126,6 +137,7 @@ export function buildStudyDay(overrides: Partial<StudyDay> = {}): StudyDay {
     notes: null,
     quizScore: null,
     difficulties: null,
+    quizContent: null,
     ...overrides,
   };
 }

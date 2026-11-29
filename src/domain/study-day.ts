@@ -1,5 +1,6 @@
 import type { Flashcard } from "@/domain/flashcard";
 import type { DailyChallenge } from "@/domain/daily-challenge";
+import type { Quiz } from "@/domain/quiz";
 import type { StudyDayKind } from "@/domain/study-day-kind";
 
 export interface ChecklistTask {
@@ -27,6 +28,7 @@ export interface StudyDay {
   notes: string | null;
   quizScore: number | null;
   difficulties: string | null;
+  quizContent: Quiz | null;
 }
 
 export type StudyDaySummary = Pick<
