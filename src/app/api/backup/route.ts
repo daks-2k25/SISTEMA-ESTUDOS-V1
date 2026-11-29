@@ -1,9 +1,13 @@
 import { downloadResponse, rejectUnlessLoggedIn } from "@/lib/http";
 import {
   dailyChallengeRepository,
+  errorNoteRepository,
   flashcardRepository,
+  ideaCardRepository,
   kanbanCardRepository,
+  promptRepository,
   sectionWorkRepository,
+  studyActivityRepository,
   studyDayRepository,
 } from "@/lib/repositories";
 import { backupFileName, exportBackup } from "@/use-cases/export-backup";
@@ -20,6 +24,10 @@ export async function GET(): Promise<Response> {
       challenges: dailyChallengeRepository,
       kanbanCards: kanbanCardRepository,
       sectionWorks: sectionWorkRepository,
+      studyActivities: studyActivityRepository,
+      errorNotes: errorNoteRepository,
+      ideaCards: ideaCardRepository,
+      prompts: promptRepository,
     },
     now,
   );

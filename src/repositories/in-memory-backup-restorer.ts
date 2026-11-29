@@ -1,0 +1,68 @@
+import type { RestorableBackup } from "@/domain/backup";
+import type { DailyChallenge } from "@/domain/daily-challenge";
+import type { ErrorNote } from "@/domain/error-note";
+import type { Flashcard } from "@/domain/flashcard";
+import type { IdeaCard } from "@/domain/idea";
+import type { KanbanCard } from "@/domain/kanban";
+import type { Prompt } from "@/domain/prompt";
+import type { SectionWork } from "@/domain/section-work";
+import type { StudyActivity } from "@/domain/study-activity";
+import type { StudyDay } from "@/domain/study-day";
+import type { BackupRestorer } from "@/repositories/backup-restorer";
+
+export interface DatabaseSnapshot {
+  studyDays: StudyDay[];
+  flashcards: Flashcard[];
+  challenges: DailyChallenge[];
+  kanbanCards: KanbanCard[];
+  sectionWorks: SectionWork[];
+  studyActivities: StudyActivity[];
+  errorNotes: ErrorNote[];
+  ideaCards: IdeaCard[];
+  prompts: Prompt[];
+}
+
+export type RestoreStep = keyof DatabaseSnapshot;
+
+const RESTORE_ORDER: RestoreStep[] = [
+  "studyDays",
+  "flashcards",
+  "challenges",
+  "kanbanCards",
+  "sectionWorks",
+  "studyActivities",
+  "errorNotes",
+  "ideaCards",
+  "prompts",
+];
+
+export function emptySnapshot(): DatabaseSnapshot {
+  return { studyDays: [], flashcards: [], challenges: [], kanbanCards: [], sectionWorks: [], studyActivities: [], errorNotes: [], ideaCards: [], prompts: [] };
+}
+
+export class InMemoryBackupRestorer implements BackupRestorer {
+  private snapshot: DatabaseSnapshot;
+
+  constructor(
+    initial: DatabaseSnapshot = emptySnapshot(),
+    private readonly failingStep: RestoreStep | null = null,
+  ) {
+    this.snapshot = structuredClone(initial);
+  }
+
+  current(): DatabaseSnapshot {
+    return structuredClone(this.snapshot);
+  }
+
+  async restore(backup: RestorableBackup): Promise<void> {
+    const draft: DatabaseSnapshot = structuredClone(this.snapshot);
+    const draftTables: Record<RestoreStep, unknown[]> = draft;
+    for (const step of RESTORE_ORDER) {
+      const rows = backup[step];
+      if (rows === null) continue;
+      if (step === this.failingStep) throw new Error("Falha simulada ao gravar " + step);
+      draftTables[step] = structuredClone(rows);
+    }
+    this.snapshot = draft;
+  }
+}

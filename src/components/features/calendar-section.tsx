@@ -6,6 +6,7 @@ import { CalendarSubscribeCard } from "@/components/features/calendar-subscribe-
 import { CopySummaryButton } from "@/components/features/copy-summary-button";
 import { ModuleProgressPanel } from "@/components/features/module-progress-panel";
 import { RescheduleButton } from "@/components/features/reschedule-button";
+import { RestoreBackupDialog } from "@/components/features/restore-backup/restore-backup-dialog";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { GlassCard } from "@/components/ui/glass-card";
 import { APP_TIME_ZONE } from "@/lib/app-config";
@@ -35,6 +36,7 @@ export async function CalendarSection() {
             <Download aria-hidden className="size-5" />
             Exportar backup (JSON)
           </a>
+          <RestoreBackupDialog />
           <RescheduleButton size="md" />
         </div>
       </header>

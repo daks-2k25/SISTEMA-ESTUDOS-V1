@@ -1,12 +1,12 @@
-import type { DailyChallenge } from "@/domain/daily-challenge";
-import type { Flashcard } from "@/domain/flashcard";
-import type { KanbanCard } from "@/domain/kanban";
-import type { SectionWork } from "@/domain/section-work";
-import type { StudyDay } from "@/domain/study-day";
+import { BACKUP_VERSION, type Backup } from "@/domain/backup";
 import type { DailyChallengeRepository } from "@/repositories/daily-challenge-repository";
+import type { ErrorNoteRepository } from "@/repositories/error-note-repository";
 import type { FlashcardRepository } from "@/repositories/flashcard-repository";
+import type { IdeaCardRepository } from "@/repositories/idea-card-repository";
 import type { KanbanCardRepository } from "@/repositories/kanban-card-repository";
+import type { PromptRepository } from "@/repositories/prompt-repository";
 import type { SectionWorkRepository } from "@/repositories/section-work-repository";
+import type { StudyActivityRepository } from "@/repositories/study-activity-repository";
 import type { StudyDayRepository } from "@/repositories/study-day-repository";
 
 export interface BackupRepositories {
@@ -15,33 +15,42 @@ export interface BackupRepositories {
   challenges: DailyChallengeRepository;
   kanbanCards: KanbanCardRepository;
   sectionWorks: SectionWorkRepository;
-}
-
-export interface Backup {
-  version: 2;
-  exportedAt: string;
-  studyDays: StudyDay[];
-  flashcards: Flashcard[];
-  challenges: DailyChallenge[];
-  kanbanCards: KanbanCard[];
-  sectionWorks: SectionWork[];
+  studyActivities: StudyActivityRepository;
+  errorNotes: ErrorNoteRepository;
+  ideaCards: IdeaCardRepository;
+  prompts: PromptRepository;
 }
 
 export async function exportBackup(
   repositories: BackupRepositories,
   now: Date,
 ): Promise<Backup> {
-  const [studyDays, flashcards, challenges, kanbanCards, sectionWorks] = await Promise.all([
+  const [studyDays, flashcards, challenges, kanbanCards, sectionWorks, studyActivities, errorNotes, ideaCards, prompts] = await Promise.all([
     repositories.studyDays.findAll(),
     repositories.flashcards.findAll(),
     repositories.challenges.findAll(),
     repositories.kanbanCards.findAll(),
     repositories.sectionWorks.findAll(),
+    repositories.studyActivities.findAll(),
+    repositories.errorNotes.findAll(),
+    repositories.ideaCards.findAll(),
+    repositories.prompts.findAll(),
   ]);
 
-  return { version: 2, exportedAt: now.toISOString(), studyDays, flashcards, challenges, kanbanCards, sectionWorks };
+  return {
+    version: BACKUP_VERSION,
+    exportedAt: now.toISOString(),
+    studyDays,
+    flashcards,
+    challenges,
+    kanbanCards,
+    sectionWorks,
+    studyActivities,
+    errorNotes,
+    ideaCards,
+    prompts,
+  };
 }
-
 export function backupFileName(now: Date): string {
   return "devjr120-backup-" + now.toISOString().slice(0, 19).replaceAll(":", "-") + ".json";
 }

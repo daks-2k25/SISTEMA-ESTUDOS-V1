@@ -3,9 +3,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { prisma } from "@/lib/prisma";
 import { PrismaDailyChallengeRepository } from "@/repositories/prisma-daily-challenge-repository";
+import { PrismaErrorNoteRepository } from "@/repositories/prisma-error-note-repository";
 import { PrismaFlashcardRepository } from "@/repositories/prisma-flashcard-repository";
+import { PrismaIdeaCardRepository } from "@/repositories/prisma-idea-card-repository";
 import { PrismaKanbanCardRepository } from "@/repositories/prisma-kanban-card-repository";
+import { PrismaPromptRepository } from "@/repositories/prisma-prompt-repository";
 import { PrismaSectionWorkRepository } from "@/repositories/prisma-section-work-repository";
+import { PrismaStudyActivityRepository } from "@/repositories/prisma-study-activity-repository";
 import { PrismaStudyDayRepository } from "@/repositories/prisma-study-day-repository";
 import { backupFileName, exportBackup } from "@/use-cases/export-backup";
 
@@ -20,6 +24,10 @@ async function main(): Promise<void> {
       challenges: new PrismaDailyChallengeRepository(prisma),
       kanbanCards: new PrismaKanbanCardRepository(prisma),
       sectionWorks: new PrismaSectionWorkRepository(prisma),
+      studyActivities: new PrismaStudyActivityRepository(prisma),
+      errorNotes: new PrismaErrorNoteRepository(prisma),
+      ideaCards: new PrismaIdeaCardRepository(prisma),
+      prompts: new PrismaPromptRepository(prisma),
     },
     now,
   );

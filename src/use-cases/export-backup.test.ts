@@ -5,6 +5,13 @@ import {
 } from "@/repositories/in-memory-daily-challenge-repository";
 import { InMemoryKanbanCardRepository, buildKanbanCard } from "@/repositories/in-memory-kanban-card-repository";
 import { InMemorySectionWorkRepository, buildSectionWork } from "@/repositories/in-memory-section-work-repository";
+import { InMemoryErrorNoteRepository, buildErrorNote } from "@/repositories/in-memory-error-note-repository";
+import { InMemoryIdeaCardRepository, buildIdeaCard } from "@/repositories/in-memory-idea-card-repository";
+import { InMemoryPromptRepository, buildPrompt } from "@/repositories/in-memory-prompt-repository";
+import {
+  InMemoryStudyActivityRepository,
+  buildStudyActivity,
+} from "@/repositories/in-memory-study-activity-repository";
 import {
   InMemoryFlashcardRepository,
   buildFlashcard,
@@ -26,17 +33,25 @@ describe("exportBackup", () => {
         challenges: new InMemoryDailyChallengeRepository([buildChallenge()]),
         kanbanCards: new InMemoryKanbanCardRepository([buildKanbanCard()]),
         sectionWorks: new InMemorySectionWorkRepository([buildSectionWork()]),
+        studyActivities: new InMemoryStudyActivityRepository([buildStudyActivity()]),
+        errorNotes: new InMemoryErrorNoteRepository([buildErrorNote()]),
+        ideaCards: new InMemoryIdeaCardRepository([buildIdeaCard()]),
+        prompts: new InMemoryPromptRepository([buildPrompt()]),
       },
       NOW,
     );
 
-    expect(backup.version).toBe(2);
+    expect(backup.version).toBe(5);
     expect(backup.exportedAt).toBe("2026-11-25T14:30:00.000Z");
     expect(backup.studyDays).toHaveLength(1);
     expect(backup.flashcards).toHaveLength(1);
     expect(backup.challenges).toHaveLength(1);
     expect(backup.kanbanCards).toHaveLength(1);
     expect(backup.sectionWorks).toHaveLength(1);
+    expect(backup.studyActivities).toHaveLength(1);
+    expect(backup.errorNotes).toHaveLength(1);
+    expect(backup.ideaCards).toHaveLength(1);
+    expect(backup.prompts).toHaveLength(1);
   });
 });
 
