@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Compass } from "lucide-react";
+import { AskTutorLink } from "@/components/features/chat/ask-tutor-link";
 import { ChecklistCard } from "@/components/features/checklist-card";
 import { CompleteDayCard } from "@/components/features/complete-day-card";
 import { DayCardsCard } from "@/components/features/day-cards-card";
@@ -96,6 +97,7 @@ export async function DashboardSection({ searchParams }: DashboardSectionProps) 
       {data.hasOverdueDays ? <OverdueBanner /> : null}
       {day.kind === "AULA" ? <LessonReminder /> : null}
       <DayHeader day={day} />
+      <AskTutorLink dayNumber={day.dayNumber} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
           <StudyContentCard

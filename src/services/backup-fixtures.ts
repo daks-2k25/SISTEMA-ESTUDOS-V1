@@ -1,4 +1,5 @@
 import { BACKUP_VERSION, type Backup } from "@/domain/backup";
+import { buildChatAssistant, buildChatMessage, buildChatThread } from "@/repositories/in-memory-chat-repositories";
 import { buildChallenge } from "@/repositories/in-memory-daily-challenge-repository";
 import { buildErrorNote } from "@/repositories/in-memory-error-note-repository";
 import { buildFlashcard } from "@/repositories/in-memory-flashcard-repository";
@@ -27,6 +28,9 @@ export function buildBackup(): Backup {
     errorNotes: [buildErrorNote({ id: "erro-1", studyDayId: "dia-1", dayNumber: 1, flashcardId: "card-1" })],
     ideaCards: [buildIdeaCard()],
     prompts: [buildPrompt()],
+    chatAssistants: [buildChatAssistant()],
+    chatThreads: [buildChatThread()],
+    chatMessages: [buildChatMessage()],
   };
 }
 

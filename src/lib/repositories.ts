@@ -9,6 +9,9 @@ import { PrismaStudyActivityRepository } from "@/repositories/prisma-study-activ
 import { PrismaBackupRestorer } from "@/repositories/prisma-backup-restorer";
 import { PrismaErrorNoteRepository } from "@/repositories/prisma-error-note-repository";
 import { PrismaIdeaCardRepository } from "@/repositories/prisma-idea-card-repository";
+import { PrismaChatAssistantRepository } from "@/repositories/prisma-chat-assistant-repository";
+import { PrismaChatThreadRepository } from "@/repositories/prisma-chat-thread-repository";
+import { PrismaChatUsageRepository } from "@/repositories/prisma-chat-usage-repository";
 import { PrismaPromptRepository } from "@/repositories/prisma-prompt-repository";
 
 export const studyDayRepository = new PrismaStudyDayRepository(prisma);
@@ -24,3 +27,6 @@ export const backupRestorer = new PrismaBackupRestorer(prisma);
 export const errorNoteRepository = new PrismaErrorNoteRepository(prisma);
 export const ideaCardRepository = new PrismaIdeaCardRepository(prisma);
 export const promptRepository = new PrismaPromptRepository(prisma);
+export const chatAssistantRepository = new PrismaChatAssistantRepository(prisma);
+export const chatThreadRepository = new PrismaChatThreadRepository(prisma);
+export const chatUsageRepository = new PrismaChatUsageRepository(prisma);

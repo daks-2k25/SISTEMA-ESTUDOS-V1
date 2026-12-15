@@ -42,6 +42,9 @@ function toRestorable(file: BackupFile): RestorableBackup {
     errorNotes: "errorNotes" in file ? file.errorNotes : null,
     ideaCards: "ideaCards" in file ? file.ideaCards : null,
     prompts: "prompts" in file ? file.prompts : null,
+    chatAssistants: "chatAssistants" in file ? file.chatAssistants : null,
+    chatThreads: "chatThreads" in file ? file.chatThreads : null,
+    chatMessages: "chatMessages" in file ? file.chatMessages : null,
   };
 }
 
@@ -67,6 +70,9 @@ function uniqueChecks(backup: RestorableBackup): UniqueCheck[] {
     ["id de erro", (backup.errorNotes ?? []).map((note) => note.id)],
     ["id de ideia", (backup.ideaCards ?? []).map((card) => card.id)],
     ["id de prompt", (backup.prompts ?? []).map((prompt) => prompt.id)],
+    ["id de assistente", (backup.chatAssistants ?? []).map((assistant) => assistant.id)],
+    ["id de conversa", (backup.chatThreads ?? []).map((thread) => thread.id)],
+    ["id de mensagem", (backup.chatMessages ?? []).map((message) => message.id)],
     ["flashcard de erro", (backup.errorNotes ?? []).flatMap((note) => (note.flashcardId ? [note.flashcardId] : []))],
   ];
 }
@@ -94,6 +100,15 @@ function findMissingFlashcardProblem(backup: RestorableBackup): string | null {
   return missing ? "Um erro aponta para um flashcard que não está no arquivo (" + missing.flashcardId + ")." : null;
 }
 
+function findMissingChatLinkProblem(backup: RestorableBackup): string | null {
+  const assistantIds = new Set((backup.chatAssistants ?? []).map((assistant) => assistant.id));
+  const threadIds = new Set((backup.chatThreads ?? []).map((thread) => thread.id));
+  const orphanThread = (backup.chatThreads ?? []).find((thread) => thread.assistantId && !assistantIds.has(thread.assistantId));
+  if (orphanThread) return "Uma conversa aponta para um assistente que não está no arquivo (" + orphanThread.assistantId + ").";
+  const orphanMessage = (backup.chatMessages ?? []).find((message) => !threadIds.has(message.threadId));
+  return orphanMessage ? "Uma mensagem aponta para uma conversa que não está no arquivo (" + orphanMessage.threadId + ")." : null;
+}
+
 function findMissingDayProblem(backup: RestorableBackup): string | null {
   const dayIds = new Set(backup.studyDays.map((day) => day.id));
   for (const [label, studyDayIds] of dayReferenceChecks(backup)) {
@@ -119,7 +134,7 @@ export function parseBackup(content: string): BackupParseResult {
   if (!parsed.success) return { ok: false, error: summarizeBackupIssues(parsed.error.issues) };
 
   const backup = toRestorable(parsed.data);
-  const problem = findDuplicateProblem(backup) ?? findMissingDayProblem(backup) ?? findMissingFlashcardProblem(backup);
+  const problem = findDuplicateProblem(backup) ?? findMissingDayProblem(backup) ?? findMissingFlashcardProblem(backup) ?? findMissingChatLinkProblem(backup);
   return problem ? { ok: false, error: problem } : { ok: true, backup };
 }
 
@@ -137,5 +152,8 @@ export function previewBackup(backup: RestorableBackup): BackupPreview {
     errorNotes: backup.errorNotes?.length ?? null,
     ideaCards: backup.ideaCards?.length ?? null,
     prompts: backup.prompts?.length ?? null,
+    chatAssistants: backup.chatAssistants?.length ?? null,
+    chatThreads: backup.chatThreads?.length ?? null,
+    chatMessages: backup.chatMessages?.length ?? null,
   };
 }

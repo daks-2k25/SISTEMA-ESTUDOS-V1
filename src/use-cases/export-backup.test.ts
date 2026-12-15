@@ -22,6 +22,17 @@ import {
 } from "@/repositories/in-memory-study-day-repository";
 import { backupFileName, exportBackup } from "@/use-cases/export-backup";
 
+import { InMemoryChatAssistantRepository, InMemoryChatThreadRepository, buildChatAssistant } from "@/repositories/in-memory-chat-repositories";
+
+function chatThreads(): InMemoryChatThreadRepository {
+  const repository = new InMemoryChatThreadRepository();
+  void repository.create({ title: "Dúvida", assistantId: "assistente-1", assistantName: "Tira-dúvidas" }).then(async (thread) => {
+    await repository.addMessage(thread.id, "USER", "Oi");
+    await repository.addMessage(thread.id, "ASSISTANT", "Olá");
+  });
+  return repository;
+}
+
 const NOW = new Date("2026-11-25T14:30:00.000Z");
 
 describe("exportBackup", () => {
@@ -37,11 +48,13 @@ describe("exportBackup", () => {
         errorNotes: new InMemoryErrorNoteRepository([buildErrorNote()]),
         ideaCards: new InMemoryIdeaCardRepository([buildIdeaCard()]),
         prompts: new InMemoryPromptRepository([buildPrompt()]),
+        chatAssistants: new InMemoryChatAssistantRepository([buildChatAssistant()]),
+        chatThreads: chatThreads(),
       },
       NOW,
     );
 
-    expect(backup.version).toBe(5);
+    expect(backup.version).toBe(6);
     expect(backup.exportedAt).toBe("2026-11-25T14:30:00.000Z");
     expect(backup.studyDays).toHaveLength(1);
     expect(backup.flashcards).toHaveLength(1);
@@ -52,6 +65,9 @@ describe("exportBackup", () => {
     expect(backup.errorNotes).toHaveLength(1);
     expect(backup.ideaCards).toHaveLength(1);
     expect(backup.prompts).toHaveLength(1);
+    expect(backup.chatAssistants).toHaveLength(1);
+    expect(backup.chatThreads).toHaveLength(1);
+    expect(backup.chatMessages).toHaveLength(2);
   });
 });
 

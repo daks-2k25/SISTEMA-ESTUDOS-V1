@@ -93,6 +93,19 @@ describe("parseBackup", () => {
     expect(result.ok && result.backup).toMatchObject({ version: 4, ideaCards: null, prompts: null });
   });
 
+  it("aceita a versão 5, sem dados do chat, mantendo-os como estão", () => {
+    const result = parseBackup(asFile({ ...withoutKeys(buildBackup(), "chatAssistants", "chatThreads", "chatMessages"), version: 5 }));
+
+    expect(result.ok && result.backup).toMatchObject({ version: 5, chatAssistants: null, chatThreads: null, chatMessages: null });
+  });
+
+  it("recusa mensagem de conversa que não está no arquivo", () => {
+    const backup = buildBackup();
+    const broken = { ...backup, chatMessages: [{ ...backup.chatMessages[0], threadId: "conversa-sumida" }] };
+
+    expect(errorOf(asFile(broken))).toContain("conversa-sumida");
+  });
+
   it("aceita a versão 3, sem caderno de erros e sem quiz nos dias", () => {
     const result = parseBackup(asFile({ ...withoutKeys(buildBackup(), "errorNotes"), version: 3 }));
 
@@ -123,7 +136,7 @@ describe("previewBackup", () => {
     if (!result.ok) throw new Error(result.error);
 
     expect(previewBackup(result.backup)).toEqual({
-      version: 5,
+      version: 6,
       exportedAt: "2026-11-28T18:20:26.000Z",
       studyDays: 2,
       notes: 1,
@@ -135,6 +148,9 @@ describe("previewBackup", () => {
       errorNotes: 1,
       ideaCards: 1,
       prompts: 1,
+      chatAssistants: 1,
+      chatThreads: 1,
+      chatMessages: 1,
     });
   });
 });

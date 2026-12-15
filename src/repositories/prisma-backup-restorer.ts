@@ -50,6 +50,8 @@ async function clearTables(tx: Transaction, backup: RestorableBackup): Promise<v
   if (backup.studyActivities) await tx.studyActivity.deleteMany();
   if (backup.ideaCards) await tx.ideaCard.deleteMany();
   if (backup.prompts) await tx.prompt.deleteMany();
+  if (backup.chatThreads) await tx.chatThread.deleteMany();
+  if (backup.chatAssistants) await tx.chatAssistant.deleteMany();
 }
 
 async function insertRows(tx: Transaction, backup: RestorableBackup): Promise<void> {
@@ -62,6 +64,9 @@ async function insertRows(tx: Transaction, backup: RestorableBackup): Promise<vo
   if (backup.errorNotes) await tx.errorNote.createMany({ data: backup.errorNotes.map(toErrorNoteRow) });
   if (backup.ideaCards) await tx.ideaCard.createMany({ data: backup.ideaCards });
   if (backup.prompts) await tx.prompt.createMany({ data: backup.prompts });
+  if (backup.chatAssistants) await tx.chatAssistant.createMany({ data: backup.chatAssistants });
+  if (backup.chatThreads) await tx.chatThread.createMany({ data: backup.chatThreads });
+  if (backup.chatMessages) await tx.chatMessage.createMany({ data: backup.chatMessages });
 }
 
 export class PrismaBackupRestorer implements BackupRestorer {

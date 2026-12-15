@@ -1,5 +1,7 @@
 import { downloadResponse, rejectUnlessLoggedIn } from "@/lib/http";
 import {
+  chatAssistantRepository,
+  chatThreadRepository,
   dailyChallengeRepository,
   errorNoteRepository,
   flashcardRepository,
@@ -28,6 +30,8 @@ export async function GET(): Promise<Response> {
       errorNotes: errorNoteRepository,
       ideaCards: ideaCardRepository,
       prompts: promptRepository,
+      chatAssistants: chatAssistantRepository,
+      chatThreads: chatThreadRepository,
     },
     now,
   );

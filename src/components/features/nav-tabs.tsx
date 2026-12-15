@@ -8,6 +8,7 @@ import {
   Layers,
   ListChecks,
   Map as MapIcon,
+  MessageCircle,
   MessageSquareText,
   NotebookPen,
   SquareKanban,
@@ -24,6 +25,7 @@ const MORE_ITEMS: MoreMenuItem[] = [
   { href: "/quiz", label: "Quiz", icon: ListChecks },
   { href: "/quiz/importar", label: "Importar quiz", icon: FileUp },
   { href: "/erros", label: "Caderno de erros", icon: BookX },
+  { href: "/chat", label: "Chat", icon: MessageCircle },
   { href: "/prompts", label: "Prompts", icon: MessageSquareText },
   { href: "/flashcards/importar", label: "Importar flashcards", icon: Upload },
 ];

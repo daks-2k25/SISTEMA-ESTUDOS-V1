@@ -1,4 +1,5 @@
 import type { RestorableBackup } from "@/domain/backup";
+import type { ChatAssistant, ChatMessage, ChatThread } from "@/domain/chat";
 import type { DailyChallenge } from "@/domain/daily-challenge";
 import type { ErrorNote } from "@/domain/error-note";
 import type { Flashcard } from "@/domain/flashcard";
@@ -20,6 +21,9 @@ export interface DatabaseSnapshot {
   errorNotes: ErrorNote[];
   ideaCards: IdeaCard[];
   prompts: Prompt[];
+  chatAssistants: ChatAssistant[];
+  chatThreads: ChatThread[];
+  chatMessages: ChatMessage[];
 }
 
 export type RestoreStep = keyof DatabaseSnapshot;
@@ -34,10 +38,13 @@ const RESTORE_ORDER: RestoreStep[] = [
   "errorNotes",
   "ideaCards",
   "prompts",
+  "chatAssistants",
+  "chatThreads",
+  "chatMessages",
 ];
 
 export function emptySnapshot(): DatabaseSnapshot {
-  return { studyDays: [], flashcards: [], challenges: [], kanbanCards: [], sectionWorks: [], studyActivities: [], errorNotes: [], ideaCards: [], prompts: [] };
+  return { studyDays: [], flashcards: [], challenges: [], kanbanCards: [], sectionWorks: [], studyActivities: [], errorNotes: [], ideaCards: [], prompts: [], chatAssistants: [], chatThreads: [], chatMessages: [] };
 }
 
 export class InMemoryBackupRestorer implements BackupRestorer {

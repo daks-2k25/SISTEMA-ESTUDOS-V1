@@ -18,6 +18,9 @@ function currentDatabase(): DatabaseSnapshot {
     errorNotes: [],
     ideaCards: [],
     prompts: [],
+    chatAssistants: [],
+    chatThreads: [],
+    chatMessages: [],
   };
 }
 

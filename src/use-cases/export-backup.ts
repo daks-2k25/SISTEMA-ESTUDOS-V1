@@ -1,4 +1,5 @@
 import { BACKUP_VERSION, type Backup } from "@/domain/backup";
+import type { ChatAssistantRepository, ChatThreadRepository } from "@/repositories/chat-repositories";
 import type { DailyChallengeRepository } from "@/repositories/daily-challenge-repository";
 import type { ErrorNoteRepository } from "@/repositories/error-note-repository";
 import type { FlashcardRepository } from "@/repositories/flashcard-repository";
@@ -19,13 +20,15 @@ export interface BackupRepositories {
   errorNotes: ErrorNoteRepository;
   ideaCards: IdeaCardRepository;
   prompts: PromptRepository;
+  chatAssistants: ChatAssistantRepository;
+  chatThreads: ChatThreadRepository;
 }
 
 export async function exportBackup(
   repositories: BackupRepositories,
   now: Date,
 ): Promise<Backup> {
-  const [studyDays, flashcards, challenges, kanbanCards, sectionWorks, studyActivities, errorNotes, ideaCards, prompts] = await Promise.all([
+  const [studyDays, flashcards, challenges, kanbanCards, sectionWorks, studyActivities, errorNotes, ideaCards, prompts, chatAssistants, chatThreads] = await Promise.all([
     repositories.studyDays.findAll(),
     repositories.flashcards.findAll(),
     repositories.challenges.findAll(),
@@ -35,7 +38,10 @@ export async function exportBackup(
     repositories.errorNotes.findAll(),
     repositories.ideaCards.findAll(),
     repositories.prompts.findAll(),
+    repositories.chatAssistants.findAll(),
+    repositories.chatThreads.findAll(),
   ]);
+  const chatMessages = (await Promise.all(chatThreads.map((thread) => repositories.chatThreads.findMessages(thread.id)))).flat();
 
   return {
     version: BACKUP_VERSION,
@@ -49,6 +55,9 @@ export async function exportBackup(
     errorNotes,
     ideaCards,
     prompts,
+    chatAssistants,
+    chatThreads,
+    chatMessages,
   };
 }
 export function backupFileName(now: Date): string {

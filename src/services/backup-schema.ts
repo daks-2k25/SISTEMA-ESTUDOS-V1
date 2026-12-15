@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CHAT_ROLES } from "@/domain/chat";
 import { ERROR_CATEGORY_IDS } from "@/domain/error-note";
 import { IDEA_CATEGORY_IDS, IDEA_COLUMN_IDS, IDEA_PRIORITY_IDS } from "@/domain/idea";
 import { PROMPT_CATEGORY_IDS } from "@/domain/prompt";
@@ -137,6 +138,35 @@ const promptSchema = z.object({
   updatedAt: dateSchema,
 });
 
+const chatAssistantSchema = z.object({
+  id: idSchema,
+  name: z.string(),
+  description: nullableText,
+  instruction: z.string(),
+  useDayContext: z.boolean(),
+  attachCourseSummary: z.boolean(),
+  historyLimit: z.number().int(),
+  position: z.number().int(),
+  createdAt: dateSchema,
+});
+
+const chatThreadSchema = z.object({
+  id: idSchema,
+  title: z.string(),
+  assistantId: idSchema.nullable(),
+  assistantName: z.string(),
+  createdAt: dateSchema,
+  updatedAt: dateSchema,
+});
+
+const chatMessageSchema = z.object({
+  id: idSchema,
+  threadId: idSchema,
+  role: z.enum(CHAT_ROLES),
+  content: z.string(),
+  createdAt: dateSchema,
+});
+
 const baseBackupSchema = z.object({
   exportedAt: z.iso.datetime({ offset: true }),
   studyDays: z.array(studyDaySchema),
@@ -168,12 +198,20 @@ const versionFiveSchema = versionFourSchema.extend({
   prompts: z.array(promptSchema),
 });
 
+const versionSixSchema = versionFiveSchema.extend({
+  version: z.literal(6),
+  chatAssistants: z.array(chatAssistantSchema),
+  chatThreads: z.array(chatThreadSchema),
+  chatMessages: z.array(chatMessageSchema),
+});
+
 export const backupFileSchema = z.discriminatedUnion("version", [
   versionOneSchema,
   versionTwoSchema,
   versionThreeSchema,
   versionFourSchema,
   versionFiveSchema,
+  versionSixSchema,
 ]);
 
 export type BackupFile = z.infer<typeof backupFileSchema>;

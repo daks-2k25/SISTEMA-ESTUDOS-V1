@@ -17,6 +17,8 @@ import {
   studiedDateFor,
 } from "./seed-data/config";
 import { seedPlan } from "./seed-data";
+import { PrismaChatAssistantRepository } from "@/repositories/prisma-chat-assistant-repository";
+import { restoreDefaultChatAssistants } from "@/use-cases/chat-assistants";
 import { SECTION_WORKS } from "./seed-data/section-works";
 import type { SeedPlanDay } from "./seed-data/types";
 
@@ -175,11 +177,14 @@ async function main(): Promise<void> {
     await sectionWorks.upsertContent(work);
   }
 
+  const addedAssistants = await restoreDefaultChatAssistants(new PrismaChatAssistantRepository(prisma));
+
   const totals = {
     dias: await repositories.studyDays.count(),
     flashcards: await repositories.flashcards.count(),
     desafios: await repositories.challenges.count(),
     trabalhos: (await sectionWorks.findAll()).length,
+    assistentesDoChat: addedAssistants.length,
   };
   console.log("Seed concluído:", totals);
 }

@@ -21,6 +21,9 @@ function rowsOf(preview: BackupPreview): PreviewRow[] {
     { label: "Caderno de erros", value: preview.errorNotes },
     { label: "Ideias e automações", value: preview.ideaCards },
     { label: "Prompts", value: preview.prompts },
+    { label: "Assistentes do chat", value: preview.chatAssistants },
+    { label: "Conversas do chat", value: preview.chatThreads },
+    { label: "Mensagens do chat", value: preview.chatMessages },
   ];
 }
 
