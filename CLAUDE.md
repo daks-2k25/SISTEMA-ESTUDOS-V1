@@ -65,3 +65,16 @@ Chat com assistentes configuráveis (Gemini) já existe em `/chat`. A meta de ac
 
 - Aviso de revisão: dias depois de passar no reforço, sugerir um mini-quiz do mesmo tema (combina com a repetição espaçada).
 - Dificuldade que se ajusta ao histórico do tema no quiz de reforço.
+
+## Checklist para rodar em outro computador (ex.: PC de casa)
+
+O `.env` não vai para o git. O resto sim.
+
+1. `git pull` na pasta do projeto.
+2. `npm install` (também gera o cliente do Prisma).
+3. No `.env` (já existente no PC de casa), acrescentar só `GEMINI_API_KEY="..."` (chave de https://aistudio.google.com/apikey). `GEMINI_MODEL` é opcional (padrão `gemini-3.5-flash`).
+4. Aplicar as migrations novas no banco do `.env`: `npx prisma migrate deploy`. Esse comando só cria tabelas novas e não apaga dados. Se o `.env` aponta para o banco de produção, a Vercel também roda isso sozinha no próximo deploy (script `vercel-build`).
+5. `npm run dev` e abrir `/chat/assistentes`; clicar em "Restaurar assistentes padrão" para criar Professor do curso, Tira-dúvidas e Gerador de quiz (ou rodar `npm run seed:chat`).
+6. Na Vercel: adicionar `GEMINI_API_KEY` em Settings > Environment Variables (Production e Preview) e fazer um novo deploy.
+
+Nunca colar a chave no chat, no código nem no git. Não rodar `db:reset` nem `prisma migrate dev` contra o banco de produção.
