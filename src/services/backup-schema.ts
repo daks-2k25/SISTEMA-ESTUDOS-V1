@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CHAT_ROLES } from "@/domain/chat";
+import { GENERATED_QUIZ_KINDS } from "@/domain/generated-quiz";
 import { ERROR_CATEGORY_IDS } from "@/domain/error-note";
 import { IDEA_CATEGORY_IDS, IDEA_COLUMN_IDS, IDEA_PRIORITY_IDS } from "@/domain/idea";
 import { PROMPT_CATEGORY_IDS } from "@/domain/prompt";
@@ -146,6 +147,7 @@ const chatAssistantSchema = z.object({
   useDayContext: z.boolean(),
   attachCourseSummary: z.boolean(),
   historyLimit: z.number().int(),
+  quizGenerator: z.boolean().default(false),
   position: z.number().int(),
   createdAt: dateSchema,
 });
@@ -165,6 +167,37 @@ const chatMessageSchema = z.object({
   role: z.enum(CHAT_ROLES),
   content: z.string(),
   createdAt: dateSchema,
+});
+
+const generatedQuizSchema = z.object({
+  id: idSchema,
+  studyDayId: idSchema,
+  kind: z.enum(GENERATED_QUIZ_KINDS),
+  topic: z.string(),
+  title: z.string(),
+  quiz: quizSchema,
+  sourceQuizId: idSchema.nullable(),
+  bestScore: nullableInt,
+  attempts: z.number().int().min(0),
+  createdAt: dateSchema,
+});
+
+const quizQuestionResultSchema = z.object({
+  id: idSchema,
+  quizId: idSchema,
+  questionId: idSchema,
+  prompt: z.string(),
+  correct: z.boolean(),
+  chosenOptionId: z.string(),
+  attempt: z.number().int().min(1),
+  createdAt: dateSchema,
+});
+
+const quizErrorLinkSchema = z.object({
+  id: idSchema,
+  cardId: idSchema,
+  quizId: idSchema,
+  questionId: idSchema,
 });
 
 const baseBackupSchema = z.object({
@@ -205,6 +238,13 @@ const versionSixSchema = versionFiveSchema.extend({
   chatMessages: z.array(chatMessageSchema),
 });
 
+const versionSevenSchema = versionSixSchema.extend({
+  version: z.literal(7),
+  generatedQuizzes: z.array(generatedQuizSchema),
+  quizQuestionResults: z.array(quizQuestionResultSchema),
+  quizErrorLinks: z.array(quizErrorLinkSchema),
+});
+
 export const backupFileSchema = z.discriminatedUnion("version", [
   versionOneSchema,
   versionTwoSchema,
@@ -212,6 +252,7 @@ export const backupFileSchema = z.discriminatedUnion("version", [
   versionFourSchema,
   versionFiveSchema,
   versionSixSchema,
+  versionSevenSchema,
 ]);
 
 export type BackupFile = z.infer<typeof backupFileSchema>;

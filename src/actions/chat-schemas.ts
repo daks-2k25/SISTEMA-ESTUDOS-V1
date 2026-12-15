@@ -45,6 +45,7 @@ export const assistantFieldsSchema = z.object({
     ),
   useDayContext: z.boolean(),
   attachCourseSummary: z.boolean(),
+  quizGenerator: z.boolean().default(false),
   historyLimit: z
     .number({ error: "O limite de histórico precisa ser um número" })
     .int()

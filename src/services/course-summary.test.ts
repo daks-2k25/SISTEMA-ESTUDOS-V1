@@ -45,9 +45,9 @@ describe("buildCourseSummary", () => {
     expect(summary).toContain("- **Próxima aula:** Dia 4 · Aula 3 — Arrays");
   });
 
-  it("compara notas com a meta 80 e a avaliação com o mínimo 70", () => {
+  it("compara notas com a meta 60 e a avaliação com o mínimo 70", () => {
     expect(summary).toContain("- Aula 1 — Tópico 1: 90% ✅");
-    expect(summary).toContain("- Aula 2 — Tópico 2: 70% ⚠️");
+    expect(summary).toContain("- Aula 2 — Tópico 2: 70% ✅");
     expect(summary).toContain("- Módulo 1.2: 80% ✅");
     expect(summary).toContain("- Dia 3 — Avaliação: 75 ✅");
   });
@@ -65,7 +65,7 @@ describe("buildCourseSummary", () => {
   it("avisa quando ainda não há notas", () => {
     const empty = buildCourseSummary({ days: [day({ dayNumber: 1 })], dateLabel: "x", dueFlashcards: 0, overdueFlashcards: 0, streak: 0, frequentErrors: [] });
 
-    expect(empty).toContain("## Quiz por aula (meta 80%)\nNenhuma nota registrada.");
+    expect(empty).toContain("## Quiz por aula (meta 60%)\nNenhuma nota registrada.");
     expect(empty).toContain("- **Streak:** 0 dias");
     expect(empty).toContain("## Erros mais frequentes\nNenhum erro registrado.");
   });

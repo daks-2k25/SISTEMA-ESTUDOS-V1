@@ -4,14 +4,15 @@ import type { ErrorNote } from "@/domain/error-note";
 import type { Flashcard } from "@/domain/flashcard";
 import type { IdeaCard } from "@/domain/idea";
 import type { KanbanCard } from "@/domain/kanban";
+import type { GeneratedQuiz, QuizErrorLink, QuizQuestionResult } from "@/domain/generated-quiz";
 import type { Prompt } from "@/domain/prompt";
 import type { SectionWork } from "@/domain/section-work";
 import type { StudyActivity } from "@/domain/study-activity";
 import type { StudyDay } from "@/domain/study-day";
 
-export const BACKUP_VERSION = 6;
+export const BACKUP_VERSION = 7;
 
-export const SUPPORTED_BACKUP_VERSIONS = [1, 2, 3, 4, 5, 6] as const;
+export const SUPPORTED_BACKUP_VERSIONS = [1, 2, 3, 4, 5, 6, 7] as const;
 
 export const RESTORE_CONFIRMATION_WORD = "RESTAURAR";
 
@@ -30,6 +31,9 @@ export interface Backup {
   chatAssistants: ChatAssistant[];
   chatThreads: ChatThread[];
   chatMessages: ChatMessage[];
+  generatedQuizzes: GeneratedQuiz[];
+  quizQuestionResults: QuizQuestionResult[];
+  quizErrorLinks: QuizErrorLink[];
 }
 
 export interface RestorableBackup {
@@ -47,6 +51,9 @@ export interface RestorableBackup {
   chatAssistants: ChatAssistant[] | null;
   chatThreads: ChatThread[] | null;
   chatMessages: ChatMessage[] | null;
+  generatedQuizzes: GeneratedQuiz[] | null;
+  quizQuestionResults: QuizQuestionResult[] | null;
+  quizErrorLinks: QuizErrorLink[] | null;
 }
 
 export interface BackupPreview {
@@ -65,4 +72,6 @@ export interface BackupPreview {
   chatAssistants: number | null;
   chatThreads: number | null;
   chatMessages: number | null;
+  generatedQuizzes: number | null;
+  quizQuestionResults: number | null;
 }

@@ -1,6 +1,6 @@
 import type { StudyDayKind } from "@/domain/study-day-kind";
 
-export const QUIZ_TARGET = 80;
+export const QUIZ_TARGET = 60;
 export const EVALUATION_PASSING_SCORE = 70;
 export const MAX_QUIZ_SCORE = 100;
 export const MAX_DIFFICULTIES_LENGTH = 2000;

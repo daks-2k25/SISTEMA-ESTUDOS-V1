@@ -1,4 +1,5 @@
 import { parseFlashcardImport } from "@/services/flashcard-import";
+import { parseQuizImport } from "@/services/quiz-import";
 
 const FENCED_BLOCK = /```[a-zA-Z]*\n([\s\S]*?)```/g;
 
@@ -17,4 +18,10 @@ export function lastUserQuestion(messages: Array<{ role: string; content: string
     if (message?.role === "USER") return message.content;
   }
   return "";
+}
+
+export function extractQuizJson(reply: string): string | null {
+  const candidates = [...reply.matchAll(FENCED_BLOCK)].map((match) => (match[1] ?? "").trim());
+  candidates.push(reply.trim());
+  return candidates.find((candidate) => /^[[{]/.test(candidate) && parseQuizImport(candidate).quizzes.length > 0) ?? null;
 }

@@ -31,6 +31,7 @@ export interface ChatAssistantFields {
   useDayContext: boolean;
   attachCourseSummary: boolean;
   historyLimit: number;
+  quizGenerator: boolean;
 }
 
 export interface ChatAssistant extends ChatAssistantFields {

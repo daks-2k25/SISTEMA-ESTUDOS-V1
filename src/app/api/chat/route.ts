@@ -9,6 +9,7 @@ import {
   chatUsageRepository,
   errorNoteRepository,
   flashcardRepository,
+  generatedQuizRepository,
   studyActivityRepository,
   studyDayRepository,
 } from "@/lib/repositories";
@@ -43,6 +44,7 @@ export async function POST(request: Request): Promise<Response> {
       threads: chatThreadRepository,
       usage: chatUsageRepository,
       provider: createChatProvider(),
+      generatedQuizzes: generatedQuizRepository,
       studyDays: studyDayRepository,
       flashcards: flashcardRepository,
       studyActivities: studyActivityRepository,

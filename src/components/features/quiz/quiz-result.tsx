@@ -13,17 +13,20 @@ interface QuizResultProps {
   total: number;
   feedback: ScoreFeedback;
   saveState: SaveState;
-  dayNumber: number;
+  backHref: string;
+  backLabel: string;
+  savedLabel: string;
+  note: string | null;
   onRetry: () => void;
 }
 
-const SAVE_LABELS: Record<SaveState, string> = {
-  saving: "Salvando a nota…",
-  saved: "Nota salva no dia.",
-  error: "Não foi possível salvar a nota. Tente refazer o quiz.",
-};
+function saveLabel(state: SaveState, savedLabel: string): string {
+  if (state === "saving") return "Salvando o resultado…";
+  if (state === "saved") return savedLabel;
+  return "Não foi possível salvar o resultado. Tente refazer o quiz.";
+}
 
-export function QuizResult({ score, correct, total, feedback, saveState, dayNumber, onRetry }: QuizResultProps) {
+export function QuizResult({ score, correct, total, feedback, saveState, backHref, backLabel, savedLabel, note, onRetry }: QuizResultProps) {
   const reached = feedback.status === "atingido";
 
   return (
@@ -37,15 +40,16 @@ export function QuizResult({ score, correct, total, feedback, saveState, dayNumb
         {reached ? "Meta atingida" : "Abaixo da meta"}
       </p>
       <p role="status" className={cn("text-sm font-semibold", saveState === "error" ? "text-danger" : "text-ink-soft")}>
-        {SAVE_LABELS[saveState]}
+        {saveLabel(saveState, savedLabel)}
       </p>
+      {note ? <p className="text-sm font-semibold text-ink">{note}</p> : null}
       <div className="flex flex-col justify-center gap-2 sm:flex-row">
         <Button variant="secondary" icon={RotateCcw} disabled={saveState === "saving"} onClick={onRetry}>
           Refazer quiz
         </Button>
-        <Link href={"/?dia=" + dayNumber} className={buttonStyles({ variant: "primary" })}>
+        <Link href={backHref} className={buttonStyles({ variant: "primary" })}>
           <ArrowLeft aria-hidden className="size-5" />
-          Voltar ao dia {dayNumber}
+          {backLabel}
         </Link>
       </div>
     </div>

@@ -13,8 +13,9 @@ describe("scoreStatus", () => {
 });
 
 describe("evaluateDayScore", () => {
-  it("usa a meta de 80 nos dias de aula", () => {
-    expect(evaluateDayScore("AULA", 75)).toEqual({ target: 80, status: "abaixo", isEvaluation: false });
+  it("usa a meta de 60 nos dias de aula", () => {
+    expect(evaluateDayScore("AULA", 55)).toEqual({ target: 60, status: "abaixo", isEvaluation: false });
+    expect(evaluateDayScore("AULA", 60).status).toBe("atingido");
   });
 
   it("aprova a avaliação com 70 ou mais", () => {

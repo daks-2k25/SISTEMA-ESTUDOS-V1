@@ -12,6 +12,7 @@ import { PrismaIdeaCardRepository } from "@/repositories/prisma-idea-card-reposi
 import { PrismaChatAssistantRepository } from "@/repositories/prisma-chat-assistant-repository";
 import { PrismaChatThreadRepository } from "@/repositories/prisma-chat-thread-repository";
 import { PrismaChatUsageRepository } from "@/repositories/prisma-chat-usage-repository";
+import { PrismaGeneratedQuizRepository, PrismaQuizErrorLinkRepository } from "@/repositories/prisma-generated-quiz-repositories";
 import { PrismaPromptRepository } from "@/repositories/prisma-prompt-repository";
 
 export const studyDayRepository = new PrismaStudyDayRepository(prisma);
@@ -30,3 +31,5 @@ export const promptRepository = new PrismaPromptRepository(prisma);
 export const chatAssistantRepository = new PrismaChatAssistantRepository(prisma);
 export const chatThreadRepository = new PrismaChatThreadRepository(prisma);
 export const chatUsageRepository = new PrismaChatUsageRepository(prisma);
+export const generatedQuizRepository = new PrismaGeneratedQuizRepository(prisma);
+export const quizErrorLinkRepository = new PrismaQuizErrorLinkRepository(prisma);

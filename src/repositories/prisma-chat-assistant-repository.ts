@@ -11,6 +11,7 @@ function toAssistant(row: AssistantRow): ChatAssistant {
     useDayContext: row.useDayContext,
     attachCourseSummary: row.attachCourseSummary,
     historyLimit: row.historyLimit,
+    quizGenerator: row.quizGenerator,
     position: row.position,
     createdAt: row.createdAt,
   };

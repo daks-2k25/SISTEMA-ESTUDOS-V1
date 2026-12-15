@@ -136,6 +136,7 @@ export function ChatView({ assistants, threads, activeThread, initialMessages, a
         <ChatComposer
           disabled={!isAvailable || isRemovedAssistant || (!activeThread && !assistantId)}
           isStreaming={isStreaming}
+          quizControls={assistants.find((assistant) => assistant.id === assistantId)?.quizGenerator ?? false}
           onSend={send}
           onStop={stop}
         />

@@ -58,7 +58,7 @@ export async function QuizDaySection({ params }: QuizDaySectionProps) {
         <GlassCard ariaLabel="Quiz">
           <CardTitle icon={<ListChecks aria-hidden className="size-5 text-accent-ink" />}>Responda</CardTitle>
           <QuizRunner
-            studyDayId={quizDay.studyDayId}
+            target={{ type: "day", studyDayId: quizDay.studyDayId }}
             dayNumber={quizDay.dayNumber}
             kind={quizDay.kind}
             quiz={shuffleQuiz(quizDay.quiz, Math.random)}

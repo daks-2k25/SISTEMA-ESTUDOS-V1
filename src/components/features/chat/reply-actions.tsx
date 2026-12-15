@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { BookmarkPlus, Copy, Layers, SquareKanban, Upload } from "lucide-react";
+import { BookmarkPlus, Copy, Layers, ListChecks, SquareKanban, Upload } from "lucide-react";
 import { addReplyToKanbanAction } from "@/actions/chat-actions";
 import { ReplyFlashcardDialog } from "@/components/features/chat/reply-flashcard-dialog";
+import { ReplyQuizDialog } from "@/components/features/chat/reply-quiz-dialog";
 import { ReplyImportDialog } from "@/components/features/chat/reply-import-dialog";
 import { copyToClipboard } from "@/lib/clipboard";
-import { extractFlashcardJson } from "@/services/chat-reply-extract";
+import { extractFlashcardJson, extractQuizJson } from "@/services/chat-reply-extract";
 
 interface ReplyActionsProps {
   question: string;
@@ -21,8 +22,10 @@ export function ReplyActions({ question, reply, dayNumber }: ReplyActionsProps) 
   const [status, setStatus] = useState<string | null>(null);
   const [isFlashcardOpen, setFlashcardOpen] = useState(false);
   const [isImportOpen, setImportOpen] = useState(false);
+  const [isQuizOpen, setQuizOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const flashcardJson = extractFlashcardJson(reply);
+  const quizJson = extractQuizJson(reply);
 
   async function copyReply() {
     setStatus((await copyToClipboard(reply)) ? "Resposta copiada." : "Não foi possível copiar.");
@@ -47,6 +50,11 @@ export function ReplyActions({ question, reply, dayNumber }: ReplyActionsProps) 
         <button type="button" className={ACTION_CLASS} onClick={() => setFlashcardOpen(true)}>
           <Layers aria-hidden className="size-3.5" /> Gerar flashcard
         </button>
+        {quizJson ? (
+          <button type="button" className={ACTION_CLASS} onClick={() => setQuizOpen(true)}>
+            <ListChecks aria-hidden className="size-3.5" /> Importar quiz desta resposta
+          </button>
+        ) : null}
         {flashcardJson ? (
           <button type="button" className={ACTION_CLASS} onClick={() => setImportOpen(true)}>
             <Upload aria-hidden className="size-3.5" /> Importar flashcards desta resposta
@@ -67,6 +75,14 @@ export function ReplyActions({ question, reply, dayNumber }: ReplyActionsProps) 
         onClose={() => setFlashcardOpen(false)}
         onSaved={() => setStatus("Flashcard salvo.")}
       />
+      {quizJson ? (
+        <ReplyQuizDialog
+          open={isQuizOpen}
+          json={quizJson}
+          onClose={() => setQuizOpen(false)}
+          onImported={() => setStatus("Quiz importado. Ele está na página Quiz.")}
+        />
+      ) : null}
       {flashcardJson ? (
         <ReplyImportDialog
           open={isImportOpen}

@@ -21,6 +21,9 @@ function currentDatabase(): DatabaseSnapshot {
     chatAssistants: [],
     chatThreads: [],
     chatMessages: [],
+    generatedQuizzes: [],
+    quizQuestionResults: [],
+    quizErrorLinks: [],
   };
 }
 
@@ -41,7 +44,7 @@ describe("restoreBackup", () => {
     const restorer = new InMemoryBackupRestorer(currentDatabase());
 
     await expect(restoreBackup(restorer, "não é json")).rejects.toBeInstanceOf(InvalidInputError);
-    await expect(restoreBackup(restorer, asFile({ ...buildBackup(), version: 7 }))).rejects.toThrow("Versão de backup desconhecida");
+    await expect(restoreBackup(restorer, asFile({ ...buildBackup(), version: 99 }))).rejects.toThrow("Versão de backup desconhecida");
     expect(restorer.current()).toEqual(currentDatabase());
   });
 

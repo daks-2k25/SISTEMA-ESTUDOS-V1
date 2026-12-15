@@ -5,6 +5,7 @@ import type { ErrorNote } from "@/domain/error-note";
 import type { Flashcard } from "@/domain/flashcard";
 import type { IdeaCard } from "@/domain/idea";
 import type { KanbanCard } from "@/domain/kanban";
+import type { GeneratedQuiz, QuizErrorLink, QuizQuestionResult } from "@/domain/generated-quiz";
 import type { Prompt } from "@/domain/prompt";
 import type { SectionWork } from "@/domain/section-work";
 import type { StudyActivity } from "@/domain/study-activity";
@@ -24,6 +25,9 @@ export interface DatabaseSnapshot {
   chatAssistants: ChatAssistant[];
   chatThreads: ChatThread[];
   chatMessages: ChatMessage[];
+  generatedQuizzes: GeneratedQuiz[];
+  quizQuestionResults: QuizQuestionResult[];
+  quizErrorLinks: QuizErrorLink[];
 }
 
 export type RestoreStep = keyof DatabaseSnapshot;
@@ -41,10 +45,13 @@ const RESTORE_ORDER: RestoreStep[] = [
   "chatAssistants",
   "chatThreads",
   "chatMessages",
+  "generatedQuizzes",
+  "quizQuestionResults",
+  "quizErrorLinks",
 ];
 
 export function emptySnapshot(): DatabaseSnapshot {
-  return { studyDays: [], flashcards: [], challenges: [], kanbanCards: [], sectionWorks: [], studyActivities: [], errorNotes: [], ideaCards: [], prompts: [], chatAssistants: [], chatThreads: [], chatMessages: [] };
+  return { studyDays: [], flashcards: [], challenges: [], kanbanCards: [], sectionWorks: [], studyActivities: [], errorNotes: [], ideaCards: [], prompts: [], chatAssistants: [], chatThreads: [], chatMessages: [], generatedQuizzes: [], quizQuestionResults: [], quizErrorLinks: [] };
 }
 
 export class InMemoryBackupRestorer implements BackupRestorer {

@@ -24,6 +24,8 @@ function rowsOf(preview: BackupPreview): PreviewRow[] {
     { label: "Assistentes do chat", value: preview.chatAssistants },
     { label: "Conversas do chat", value: preview.chatThreads },
     { label: "Mensagens do chat", value: preview.chatMessages },
+    { label: "Quizzes gerados por IA", value: preview.generatedQuizzes },
+    { label: "Respostas por pergunta", value: preview.quizQuestionResults },
   ];
 }
 

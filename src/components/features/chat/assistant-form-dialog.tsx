@@ -40,6 +40,7 @@ function readInput(data: FormData) {
     instruction: String(data.get("instruction") ?? ""),
     useDayContext: data.get("useDayContext") === "on",
     attachCourseSummary: data.get("attachCourseSummary") === "on",
+    quizGenerator: data.get("quizGenerator") === "on",
     historyLimit: Number(data.get("historyLimit") ?? ASSISTANT_HISTORY_DEFAULT),
   };
 }
@@ -119,6 +120,7 @@ function AssistantForm({ initial, prompts, onClose, onSubmit }: Omit<AssistantFo
       <div className="grid gap-2 sm:grid-cols-2">
         <Checkbox name="useDayContext" label="Usar contexto do dia" defaultChecked={initial?.useDayContext ?? false} />
         <Checkbox name="attachCourseSummary" label="Anexar resumo do curso" defaultChecked={initial?.attachCourseSummary ?? false} />
+        <Checkbox name="quizGenerator" label="Modo gerador de quiz" defaultChecked={initial?.quizGenerator ?? false} />
       </div>
       <label className="block space-y-1.5 sm:max-w-xs">
         <span className={LABEL_CLASS}>Mensagens de histórico ({ASSISTANT_HISTORY_MIN} a {ASSISTANT_HISTORY_MAX})</span>

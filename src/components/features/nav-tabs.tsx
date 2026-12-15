@@ -12,6 +12,7 @@ import {
   MessageSquareText,
   NotebookPen,
   SquareKanban,
+  Target,
   Upload,
 } from "lucide-react";
 import { MoreMenu, type MoreMenuItem } from "@/components/features/more-menu";
@@ -24,6 +25,7 @@ interface NavTabsProps {
 const MORE_ITEMS: MoreMenuItem[] = [
   { href: "/quiz", label: "Quiz", icon: ListChecks },
   { href: "/quiz/importar", label: "Importar quiz", icon: FileUp },
+  { href: "/quiz/pontos-fracos", label: "Pontos fracos", icon: Target },
   { href: "/erros", label: "Caderno de erros", icon: BookX },
   { href: "/chat", label: "Chat", icon: MessageCircle },
   { href: "/prompts", label: "Prompts", icon: MessageSquareText },

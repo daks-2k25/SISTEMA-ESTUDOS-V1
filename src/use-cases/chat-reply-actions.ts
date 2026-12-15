@@ -1,3 +1,4 @@
+import { GEMINI_CARD_COLOR, GEMINI_CARD_LABEL } from "@/domain/generated-quiz";
 import { InvalidInputError, NotFoundError } from "@/domain/errors";
 import { CARD_TITLE_MAX_LENGTH, NOTE_CARD_DETAIL_MAX_LENGTH, type KanbanCard } from "@/domain/kanban";
 import type { FlashcardRepository } from "@/repositories/flashcard-repository";
@@ -25,8 +26,8 @@ export async function addReplyToKanban(repository: KanbanCardRepository, input: 
       description: truncateText(input.reply.trim(), NOTE_CARD_DETAIL_MAX_LENGTH) || null,
       referenceUrl: null,
       sectionKey: null,
-      label: null,
-      labelColor: null,
+      label: GEMINI_CARD_LABEL,
+      labelColor: GEMINI_CARD_COLOR,
     },
     KANBAN_START_COLUMN,
   );

@@ -133,7 +133,7 @@ describe("calculateModuleProgress", () => {
     ]);
   });
 
-  it("calcula a média do quiz sem contar as avaliações e compara com a meta de 80", () => {
+  it("calcula a média do quiz sem contar as avaliações e compara com a meta de 60", () => {
     const days: ModuleDayInput[] = [
       { dayNumber: 1, isCompleted: true, moduleTitle: "M", kind: "AULA", quizScore: 90 },
       { dayNumber: 2, isCompleted: true, moduleTitle: "M", kind: "AULA", quizScore: null },
@@ -143,7 +143,7 @@ describe("calculateModuleProgress", () => {
 
     const [module] = calculateModuleProgress(days);
 
-    expect(module.quiz).toEqual({ score: 75, status: "abaixo" });
+    expect(module.quiz).toEqual({ score: 75, status: "atingido" });
     expect(module.evaluation).toEqual({ score: 72, status: "atingido" });
   });
 

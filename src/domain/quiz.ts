@@ -3,6 +3,15 @@ import { z } from "zod";
 export const MIN_QUIZ_OPTIONS = 2;
 export const MAX_QUIZ_OPTIONS = 4;
 export const MAX_QUIZ_QUESTIONS = 50;
+export const QUESTION_KINDS = ["multipla", "codigo", "lacuna"] as const;
+
+export type QuestionKind = (typeof QUESTION_KINDS)[number];
+
+export const QUESTION_KIND_LABELS: Record<QuestionKind, string> = {
+  multipla: "Múltipla escolha",
+  codigo: "O que este código imprime?",
+  lacuna: "Complete a lacuna",
+};
 
 const text = (label: string, maxLength: number) =>
   z
@@ -24,6 +33,15 @@ const quizQuestionSchema = z
       .array(quizOptionSchema, { error: "options precisa ser uma lista" })
       .min(MIN_QUIZ_OPTIONS, "precisa de pelo menos " + MIN_QUIZ_OPTIONS + " opções")
       .max(MAX_QUIZ_OPTIONS, "pode ter no máximo " + MAX_QUIZ_OPTIONS + " opções"),
+    kind: z
+      .enum(QUESTION_KINDS, { error: "kind deve ser multipla, codigo ou lacuna" })
+      .nullish()
+      .transform((value) => value ?? "multipla"),
+    code: z
+      .string({ error: "o código precisa ser um texto" })
+      .max(3000, "o código passa de 3000 caracteres")
+      .nullish()
+      .transform((value) => (value && value.trim() !== "" ? value : null)),
     correctOptionId: text("correctOptionId", 40),
     explanation: text("a explicação", 2000),
     hint: z

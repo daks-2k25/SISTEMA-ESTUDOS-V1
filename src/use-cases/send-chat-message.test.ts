@@ -10,6 +10,8 @@ import {
   InMemoryChatThreadRepository,
   InMemoryChatUsageRepository,
 } from "@/repositories/in-memory-chat-repositories";
+import { InMemoryGeneratedQuizRepository } from "@/repositories/in-memory-generated-quiz-repositories";
+import { buildQuiz } from "@/services/quiz-fixtures";
 import { FIXED_SECURITY_RULE } from "@/services/chat-instruction";
 import { decodeStream } from "@/services/chat-stream-protocol";
 import { sendChatMessage, type SendChatDependencies, type SendChatInput } from "@/use-cases/send-chat-message";
@@ -25,6 +27,7 @@ const BASE_FIELDS: ChatAssistantFields = {
   useDayContext: false,
   attachCourseSummary: false,
   historyLimit: 10,
+  quizGenerator: false,
 };
 
 interface Setup {
@@ -44,6 +47,7 @@ async function setup(provider = new InMemoryChatProvider()): Promise<Setup> {
     threads,
     usage,
     provider,
+    generatedQuizzes: new InMemoryGeneratedQuizRepository(),
     studyDays: new InMemoryStudyDayRepository([buildStudyDay({ dayNumber: 3, topicTitle: "Closures", notes: "NOTA-PRIVADA" })]),
     flashcards: new InMemoryFlashcardRepository([buildFlashcard()]),
     studyActivities: new InMemoryStudyActivityRepository(),
@@ -107,6 +111,20 @@ describe("sendChatMessage", () => {
     expect(instruction).toContain("Closures");
     expect(instruction).toContain("resumo de estudos");
     expect(instruction).not.toContain("NOTA-PRIVADA");
+  });
+
+  it("anexa as perguntas de quiz já feitas só no modo gerador de quiz", async () => {
+    const off = await setup();
+    await off.assistants.create(BASE_FIELDS);
+    await off.deps.generatedQuizzes.create({ studyDayId: "dia-3", kind: "EXTRA", topic: "t", title: "t", quiz: buildQuiz(), sourceQuizId: null });
+    await run(off);
+    expect(off.provider.requests[0].systemInstruction).not.toContain("O que uma closure guarda?");
+
+    const on = await setup();
+    await on.assistants.create({ ...BASE_FIELDS, quizGenerator: true });
+    await on.deps.generatedQuizzes.create({ studyDayId: "dia-3", kind: "EXTRA", topic: "t", title: "t", quiz: buildQuiz(), sourceQuizId: null });
+    await run(on);
+    expect(on.provider.requests[0].systemInstruction).toContain("- O que uma closure guarda?");
   });
 
   it("só envia as notas do dia quando a mensagem pede para anexar", async () => {

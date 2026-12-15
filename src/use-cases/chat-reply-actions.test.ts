@@ -15,6 +15,7 @@ describe("ações em respostas do chat", () => {
     expect(card.title).toHaveLength(120);
     expect(card.description).toHaveLength(500);
     expect(card.column).toBe("PARA_ESTUDAR");
+    expect(card.label).toBe("Adicionado por Gemini");
   });
 
   it("salva flashcard no dia atual e evita pergunta repetida", async () => {

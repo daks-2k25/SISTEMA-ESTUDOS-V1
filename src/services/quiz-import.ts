@@ -4,6 +4,7 @@ import { quizSchema, type Quiz } from "@/domain/quiz";
 export interface ImportedQuiz {
   position: number;
   courseLesson: number;
+  topic: string | null;
   quiz: Quiz;
 }
 
@@ -23,6 +24,12 @@ const importedQuizSchema = quizSchema.and(
       .number({ error: "courseLesson precisa ser um número" })
       .int("courseLesson precisa ser inteiro")
       .positive("courseLesson precisa ser maior que zero"),
+    topic: z
+      .string({ error: "topic precisa ser um texto" })
+      .trim()
+      .max(120, "topic passa de 120 caracteres")
+      .nullish()
+      .transform((value) => (value ? value : null)),
   }),
 );
 
@@ -87,8 +94,8 @@ function fallbackMessage(): string {
 function parseEntry(entry: unknown, position: number): ImportedQuiz | QuizImportError[] {
   const parsed = importedQuizSchema.safeParse(entry, { error: fallbackMessage });
   if (!parsed.success) return parsed.error.issues.map((issue) => ({ position, message: describeIssue(issue) }));
-  const { courseLesson, ...quiz } = parsed.data;
-  return { position, courseLesson, quiz };
+  const { courseLesson, topic, ...quiz } = parsed.data;
+  return { position, courseLesson, topic, quiz };
 }
 
 export function parseQuizImport(text: string): ParsedQuizImport {

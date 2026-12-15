@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { FileUp, ListChecks } from "lucide-react";
+import { FileUp, ListChecks, Target } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { GlassCard } from "@/components/ui/glass-card";
-import { studyDayRepository } from "@/lib/repositories";
+import { generatedQuizRepository, studyDayRepository } from "@/lib/repositories";
 import { QUIZ_TARGET, scoreStatus } from "@/services/quiz";
+import type { GeneratedQuiz } from "@/domain/generated-quiz";
+import { listGeneratedQuizzes } from "@/use-cases/generated-quizzes";
 import { listQuizzes, type QuizListItem } from "@/use-cases/quiz";
 
 function ScoreBadge({ score }: { score: number | null }) {
@@ -34,9 +36,34 @@ function QuizRow({ item }: { item: QuizListItem }) {
   );
 }
 
+function GeneratedQuizRow({ item }: { item: GeneratedQuiz }) {
+  return (
+    <li>
+      <Link
+        href={"/quiz/extra/" + item.id}
+        className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-surface-2 p-4 transition hover:border-accent"
+      >
+        <span className="min-w-0">
+          <span className="block font-semibold text-ink">{item.title}</span>
+          <span className="text-sm text-ink-soft">
+            {item.topic} · {item.quiz.questions.length} questões · {item.attempts} tentativa(s)
+          </span>
+        </span>
+        <span className="flex items-center gap-2">
+          <Badge tone={item.kind === "REFORCO" ? "warning" : "highlight"}>{item.kind === "REFORCO" ? "Reforço" : "Extra"}</Badge>
+          <ScoreBadge score={item.bestScore} />
+        </span>
+      </Link>
+    </li>
+  );
+}
+
 export async function QuizListSection() {
   await connection();
-  const quizzes = await listQuizzes(studyDayRepository);
+  const [quizzes, generated] = await Promise.all([
+    listQuizzes(studyDayRepository),
+    listGeneratedQuizzes({ studyDays: studyDayRepository, generatedQuizzes: generatedQuizRepository }),
+  ]);
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
@@ -48,10 +75,16 @@ export async function QuizListSection() {
           </h1>
           <p className="text-sm text-ink-soft">Meta de {QUIZ_TARGET}% em cada quiz. Você pode refazer quantas vezes quiser.</p>
         </div>
-        <Link href="/quiz/importar" className={buttonStyles({ variant: "secondary", size: "md" })}>
-          <FileUp aria-hidden className="size-5" />
-          Importar quiz
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/quiz/pontos-fracos" className={buttonStyles({ variant: "secondary", size: "md" })}>
+            <Target aria-hidden className="size-5" />
+            Pontos fracos
+          </Link>
+          <Link href="/quiz/importar" className={buttonStyles({ variant: "secondary", size: "md" })}>
+            <FileUp aria-hidden className="size-5" />
+            Importar quiz
+          </Link>
+        </div>
       </header>
       {quizzes.length === 0 ? (
         <GlassCard>
@@ -64,6 +97,18 @@ export async function QuizListSection() {
           ))}
         </ul>
       )}
+      {generated.length > 0 ? (
+        <section aria-labelledby="quizzes-extras" className="space-y-3">
+          <h2 id="quizzes-extras" className="font-mono text-sm font-bold tracking-[0.14em] text-ink uppercase">
+            Quizzes extras e reforços (gerados pelo chat)
+          </h2>
+          <ul className="space-y-2">
+            {generated.map((item) => (
+              <GeneratedQuizRow key={item.id} item={item} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </main>
   );
 }

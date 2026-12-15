@@ -1,4 +1,5 @@
 import { BACKUP_VERSION, type Backup } from "@/domain/backup";
+import { buildGeneratedQuiz, buildQuizResult } from "@/repositories/in-memory-generated-quiz-repositories";
 import { buildChatAssistant, buildChatMessage, buildChatThread } from "@/repositories/in-memory-chat-repositories";
 import { buildChallenge } from "@/repositories/in-memory-daily-challenge-repository";
 import { buildErrorNote } from "@/repositories/in-memory-error-note-repository";
@@ -31,6 +32,9 @@ export function buildBackup(): Backup {
     chatAssistants: [buildChatAssistant()],
     chatThreads: [buildChatThread()],
     chatMessages: [buildChatMessage()],
+    generatedQuizzes: [buildGeneratedQuiz({ studyDayId: "dia-1" })],
+    quizQuestionResults: [buildQuizResult()],
+    quizErrorLinks: [{ id: "vinculo-1", cardId: "kanban-1", quizId: "quiz-gerado-1", questionId: "q1" }],
   };
 }
 

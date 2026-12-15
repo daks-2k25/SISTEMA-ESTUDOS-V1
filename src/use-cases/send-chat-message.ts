@@ -14,6 +14,7 @@ import {
 } from "@/domain/chat";
 import { ChatProviderError, type ChatFailureKind, type ChatProvider } from "@/domain/chat-provider";
 import type { StudyDay } from "@/domain/study-day";
+import type { GeneratedQuizRepository } from "@/repositories/generated-quiz-repositories";
 import type {
   ChatAssistantRepository,
   ChatThreadRepository,
@@ -27,15 +28,18 @@ import {
   describeDayContext,
   truncateText,
 } from "@/services/chat-instruction";
+import { buildQuizHistoryContext } from "@/services/quiz-dedupe";
 import { encodeStreamError } from "@/services/chat-stream-protocol";
 import { titleFromMessage } from "@/services/chat-thread-title";
 import { getCourseSummary, type CourseSummaryRepositories } from "@/use-cases/get-course-summary";
+import { knownQuizzes } from "@/use-cases/generated-quizzes";
 
 export interface SendChatDependencies extends CourseSummaryRepositories {
   assistants: ChatAssistantRepository;
   threads: ChatThreadRepository;
   usage: ChatUsageRepository;
   provider: ChatProvider;
+  generatedQuizzes: GeneratedQuizRepository;
 }
 
 export interface SendChatInput {
@@ -122,6 +126,7 @@ async function buildInstruction(
     instruction: assistant.instruction,
     dayContext: assistant.useDayContext ? dayText : null,
     courseSummary: summary,
+    quizHistory: assistant.quizGenerator ? buildQuizHistoryContext(await knownQuizzes(deps)) : null,
   });
 }
 

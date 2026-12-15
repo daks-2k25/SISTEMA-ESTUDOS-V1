@@ -30,8 +30,8 @@ function restoreMessage(added: string[]): string {
 }
 
 function toFields(assistant: ChatAssistant): ChatAssistantFields {
-  const { name, description, instruction, useDayContext, attachCourseSummary, historyLimit } = assistant;
-  return { name, description, instruction, useDayContext, attachCourseSummary, historyLimit };
+  const { name, description, instruction, useDayContext, attachCourseSummary, historyLimit, quizGenerator } = assistant;
+  return { name, description, instruction, useDayContext, attachCourseSummary, historyLimit, quizGenerator };
 }
 
 function AssistantRow({ assistant, onEdit, onDuplicate, onDelete }: {
@@ -48,6 +48,7 @@ function AssistantRow({ assistant, onEdit, onDuplicate, onDelete }: {
         <div className="flex flex-wrap gap-2 pt-1">
           {assistant.useDayContext ? <Badge tone="neutral">Contexto do dia</Badge> : null}
           {assistant.attachCourseSummary ? <Badge tone="neutral">Resumo do curso</Badge> : null}
+          {assistant.quizGenerator ? <Badge tone="neutral">Gerador de quiz</Badge> : null}
           <Badge tone="neutral">Histórico: {assistant.historyLimit}</Badge>
         </div>
       </div>

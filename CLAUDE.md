@@ -45,3 +45,23 @@ Clean Architecture, DRY e SOLID.
 ## Qualidade
 
 Ao final de cada fase rode `npm run build` e `npx tsc --noEmit`, corrija tudo e só então diga que terminou. Resuma o que foi feito em no máximo 8 linhas e diga como testar.
+
+## Chat com IA e quiz de reforço (combinado com o usuário)
+
+Chat com assistentes configuráveis (Gemini) já existe em `/chat`. A meta de acerto do quiz é 60% (nota 6,0); a avaliação de módulo continua com mínimo 70.
+
+### Fluxo do quiz gerado por IA (implementado; passos 1 a 6 abaixo já existem)
+
+1. Usuário informa o tema da aula ao assistente "Gerador de quiz"; o quiz é gerado sem repetir perguntas antigas e importado após prévia (pergunta adicional "quiz extra", sem substituir o quiz da trilha).
+2. Opção para escolher só múltipla escolha ou misto (múltipla escolha, "o que este código imprime?", completar lacuna).
+3. O app guarda acerto e erro por pergunta (tabela nova).
+4. Cada erro vira card no Kanban em "Para estudar", com rótulo "Adicionado por Gemini" (também no botão "Adicionar ao Kanban" do chat). O card traz a explicação de por que a alternativa certa é a certa.
+5. Painel no topo do Kanban: "X de Y estudados". O quiz de reforço (só perguntas novas sobre os pontos errados) só é liberado quando todos os cards daquele quiz estiverem em FEITO. Card apagado deixa de contar. A regra de bloqueio fica no app, não na IA.
+6. Mapa de pontos fracos (temas com mais erros e ciclos de reforço) e histórico simples de ciclos (nota original, erros, nota do reforço).
+7. Flashcards a partir dos erros: o usuário quer discutir antes de decidir (ainda não implementado).
+8. O quiz extra só altera a nota do dia se a nota nova for maior. Resultado por pergunta só é guardado para quizzes gerados (não para o quiz original do dia).
+
+### Sugestões adiadas (voltar a propor ao usuário)
+
+- Aviso de revisão: dias depois de passar no reforço, sugerir um mini-quiz do mesmo tema (combina com a repetição espaçada).
+- Dificuldade que se ajusta ao histórico do tema no quiz de reforço.

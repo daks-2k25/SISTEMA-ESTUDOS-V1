@@ -22,6 +22,7 @@ import {
 } from "@/repositories/in-memory-study-day-repository";
 import { backupFileName, exportBackup } from "@/use-cases/export-backup";
 
+import { InMemoryGeneratedQuizRepository, InMemoryQuizErrorLinkRepository } from "@/repositories/in-memory-generated-quiz-repositories";
 import { InMemoryChatAssistantRepository, InMemoryChatThreadRepository, buildChatAssistant } from "@/repositories/in-memory-chat-repositories";
 
 function chatThreads(): InMemoryChatThreadRepository {
@@ -50,11 +51,13 @@ describe("exportBackup", () => {
         prompts: new InMemoryPromptRepository([buildPrompt()]),
         chatAssistants: new InMemoryChatAssistantRepository([buildChatAssistant()]),
         chatThreads: chatThreads(),
+        generatedQuizzes: new InMemoryGeneratedQuizRepository(),
+        quizErrorLinks: new InMemoryQuizErrorLinkRepository(new InMemoryKanbanCardRepository()),
       },
       NOW,
     );
 
-    expect(backup.version).toBe(6);
+    expect(backup.version).toBe(7);
     expect(backup.exportedAt).toBe("2026-11-25T14:30:00.000Z");
     expect(backup.studyDays).toHaveLength(1);
     expect(backup.flashcards).toHaveLength(1);
@@ -68,6 +71,8 @@ describe("exportBackup", () => {
     expect(backup.chatAssistants).toHaveLength(1);
     expect(backup.chatThreads).toHaveLength(1);
     expect(backup.chatMessages).toHaveLength(2);
+    expect(backup.generatedQuizzes).toEqual([]);
+    expect(backup.quizErrorLinks).toEqual([]);
   });
 });
 

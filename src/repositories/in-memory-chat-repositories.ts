@@ -163,6 +163,7 @@ export function buildChatAssistant(overrides: Partial<ChatAssistant> = {}): Chat
     useDayContext: true,
     attachCourseSummary: false,
     historyLimit: 20,
+    quizGenerator: false,
     position: 0,
     createdAt: new Date("2026-12-01T12:00:00.000Z"),
     ...overrides,

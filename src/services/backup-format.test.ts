@@ -99,6 +99,20 @@ describe("parseBackup", () => {
     expect(result.ok && result.backup).toMatchObject({ version: 5, chatAssistants: null, chatThreads: null, chatMessages: null });
   });
 
+  it("aceita a versão 6, sem quizzes gerados, mantendo-os como estão", () => {
+    const keys = ["generatedQuizzes", "quizQuestionResults", "quizErrorLinks"];
+    const result = parseBackup(asFile({ ...withoutKeys(buildBackup(), ...keys), version: 6 }));
+
+    expect(result.ok && result.backup).toMatchObject({ version: 6, generatedQuizzes: null, quizErrorLinks: null });
+  });
+
+  it("recusa vínculo de erro que aponta para um card fora do arquivo", () => {
+    const backup = buildBackup();
+    const broken = { ...backup, quizErrorLinks: [{ ...backup.quizErrorLinks[0], cardId: "card-sumido" }] };
+
+    expect(errorOf(asFile(broken))).toContain("vinculo-1");
+  });
+
   it("recusa mensagem de conversa que não está no arquivo", () => {
     const backup = buildBackup();
     const broken = { ...backup, chatMessages: [{ ...backup.chatMessages[0], threadId: "conversa-sumida" }] };
@@ -136,7 +150,7 @@ describe("previewBackup", () => {
     if (!result.ok) throw new Error(result.error);
 
     expect(previewBackup(result.backup)).toEqual({
-      version: 6,
+      version: 7,
       exportedAt: "2026-11-28T18:20:26.000Z",
       studyDays: 2,
       notes: 1,
@@ -151,6 +165,8 @@ describe("previewBackup", () => {
       chatAssistants: 1,
       chatThreads: 1,
       chatMessages: 1,
+      generatedQuizzes: 1,
+      quizQuestionResults: 1,
     });
   });
 });

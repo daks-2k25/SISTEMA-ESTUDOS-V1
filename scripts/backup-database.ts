@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { prisma } from "@/lib/prisma";
 import { PrismaChatAssistantRepository } from "@/repositories/prisma-chat-assistant-repository";
 import { PrismaChatThreadRepository } from "@/repositories/prisma-chat-thread-repository";
+import { PrismaGeneratedQuizRepository, PrismaQuizErrorLinkRepository } from "@/repositories/prisma-generated-quiz-repositories";
 import { PrismaDailyChallengeRepository } from "@/repositories/prisma-daily-challenge-repository";
 import { PrismaErrorNoteRepository } from "@/repositories/prisma-error-note-repository";
 import { PrismaFlashcardRepository } from "@/repositories/prisma-flashcard-repository";
@@ -32,6 +33,8 @@ async function main(): Promise<void> {
       prompts: new PrismaPromptRepository(prisma),
       chatAssistants: new PrismaChatAssistantRepository(prisma),
       chatThreads: new PrismaChatThreadRepository(prisma),
+      generatedQuizzes: new PrismaGeneratedQuizRepository(prisma),
+      quizErrorLinks: new PrismaQuizErrorLinkRepository(prisma),
     },
     now,
   );

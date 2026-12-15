@@ -1,5 +1,5 @@
 ﻿import { describe, expect, it } from "vitest";
-import { defaultChatAssistants, DOUBTS_ASSISTANT_NAME, TEACHER_ASSISTANT_NAME } from "@/domain/default-chat-assistants";
+import { defaultChatAssistants, DOUBTS_ASSISTANT_NAME, QUIZ_GENERATOR_ASSISTANT_NAME, TEACHER_ASSISTANT_NAME } from "@/domain/default-chat-assistants";
 import type { ChatAssistantFields } from "@/domain/chat";
 import { InMemoryChatAssistantRepository, InMemoryChatThreadRepository } from "@/repositories/in-memory-chat-repositories";
 import {
@@ -18,6 +18,7 @@ const FIELDS: ChatAssistantFields = {
   useDayContext: false,
   attachCourseSummary: false,
   historyLimit: 20,
+  quizGenerator: false,
 };
 
 describe("assistentes do chat", () => {
@@ -58,12 +59,12 @@ describe("assistentes do chat", () => {
   it("restaura os assistentes padrão de forma idempotente, sem sobrescrever edições", async () => {
     const repository = new InMemoryChatAssistantRepository();
 
-    expect(await restoreDefaultChatAssistants(repository)).toEqual([TEACHER_ASSISTANT_NAME, DOUBTS_ASSISTANT_NAME]);
+    expect(await restoreDefaultChatAssistants(repository)).toEqual([TEACHER_ASSISTANT_NAME, DOUBTS_ASSISTANT_NAME, QUIZ_GENERATOR_ASSISTANT_NAME]);
     const teacher = (await repository.findAll()).find((assistant) => assistant.name === TEACHER_ASSISTANT_NAME);
     await updateChatAssistant(repository, teacher?.id ?? "", { ...FIELDS, name: TEACHER_ASSISTANT_NAME, instruction: "EDITADA" });
 
     expect(await restoreDefaultChatAssistants(repository)).toEqual([]);
-    expect(await repository.findAll()).toHaveLength(2);
+    expect(await repository.findAll()).toHaveLength(3);
     expect((await repository.findById(teacher?.id ?? ""))?.instruction).toBe("EDITADA");
   });
 });
@@ -76,6 +77,14 @@ describe("assistentes padrão", () => {
     expect(teacher.instruction).not.toContain("RESUMO DE RETOMADA");
     expect(teacher.instruction).toContain("## 1. Seu papel");
     expect(teacher.instruction).toContain("courseLesson");
+  });
+
+  it("configura o Gerador de quiz com o modo gerador ligado e o formato JSON", () => {
+    const generator = defaultChatAssistants[2];
+
+    expect(generator).toMatchObject({ name: QUIZ_GENERATOR_ASSISTANT_NAME, quizGenerator: true, useDayContext: true, attachCourseSummary: true });
+    expect(generator.instruction).toContain("courseLesson");
+    expect(generator.instruction).toContain("Nunca repita");
   });
 
   it("configura o Tira-dúvidas", () => {

@@ -2,7 +2,7 @@
 
 import { CheckCircle2, Lightbulb, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { QuizQuestion } from "@/domain/quiz";
+import { QUESTION_KIND_LABELS, type QuizQuestion } from "@/domain/quiz";
 import { cn } from "@/lib/cn";
 import { isCorrectAnswer } from "@/services/quiz-session";
 
@@ -46,7 +46,15 @@ export function QuizQuestionView({ question, selectedOptionId, showHint, onSelec
 
   return (
     <div className="space-y-4">
+      {question.kind !== "multipla" ? (
+        <p className="font-mono text-xs font-bold tracking-wider text-ink-soft uppercase">{QUESTION_KIND_LABELS[question.kind]}</p>
+      ) : null}
       <p className="text-lg font-semibold whitespace-pre-line text-ink">{question.prompt}</p>
+      {question.code ? (
+        <pre tabIndex={0} className="overflow-x-auto rounded-md border border-line bg-code p-4 text-sm text-ink">
+          <code>{question.code}</code>
+        </pre>
+      ) : null}
       <ol className="space-y-2">
         {question.options.map((option, index) => (
           <li key={option.id}>

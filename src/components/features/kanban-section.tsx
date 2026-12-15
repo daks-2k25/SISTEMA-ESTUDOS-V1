@@ -1,14 +1,26 @@
 import { connection } from "next/server";
 import { Lightbulb, SquareKanban } from "lucide-react";
 import { IdeaBoard } from "@/components/features/ideas/idea-board";
+import { QuizCyclePanels } from "@/components/features/kanban/quiz-cycle-panels";
 import { KanbanBoard } from "@/components/features/kanban/kanban-board";
-import { ideaCardRepository, kanbanCardRepository } from "@/lib/repositories";
+import {
+  generatedQuizRepository,
+  ideaCardRepository,
+  kanbanCardRepository,
+  quizErrorLinkRepository,
+  studyDayRepository,
+} from "@/lib/repositories";
 import { getIdeaBoard } from "@/use-cases/ideas";
 import { getKanbanBoard } from "@/use-cases/kanban";
+import { getCyclePanels } from "@/use-cases/quiz-cycles";
 
 export async function KanbanSection() {
   await connection();
-  const [board, ideas] = await Promise.all([getKanbanBoard(kanbanCardRepository), getIdeaBoard(ideaCardRepository)]);
+  const [board, ideas, panels] = await Promise.all([
+    getKanbanBoard(kanbanCardRepository),
+    getIdeaBoard(ideaCardRepository),
+    getCyclePanels({ studyDays: studyDayRepository, generatedQuizzes: generatedQuizRepository, errorLinks: quizErrorLinkRepository }),
+  ]);
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6">
@@ -21,6 +33,7 @@ export async function KanbanSection() {
           Marque o que você vai estudar, está estudando, já pesquisou e já fez. Arraste os cards entre as colunas.
         </p>
       </header>
+      <QuizCyclePanels panels={panels} />
       <section aria-labelledby="quadro-estudos" className="space-y-4">
         <h2 id="quadro-estudos" className="sr-only">
           Quadro de estudos

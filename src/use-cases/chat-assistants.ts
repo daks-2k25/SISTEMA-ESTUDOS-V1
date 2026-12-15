@@ -52,7 +52,7 @@ export async function updateChatAssistant(
 export async function duplicateChatAssistant(repository: ChatAssistantRepository, id: string): Promise<ChatAssistant> {
   const original = await requireAssistant(repository, id);
   const taken = new Set((await repository.findNames()).map((name) => name.toLowerCase()));
-  const { name, description, instruction, useDayContext, attachCourseSummary, historyLimit } = original;
+  const { name, description, instruction, useDayContext, attachCourseSummary, historyLimit, quizGenerator } = original;
   return repository.create({
     name: uniqueCopyName(name, taken),
     description,
@@ -60,6 +60,7 @@ export async function duplicateChatAssistant(repository: ChatAssistantRepository
     useDayContext,
     attachCourseSummary,
     historyLimit,
+    quizGenerator,
   });
 }
 

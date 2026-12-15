@@ -45,6 +45,9 @@ function toRestorable(file: BackupFile): RestorableBackup {
     chatAssistants: "chatAssistants" in file ? file.chatAssistants : null,
     chatThreads: "chatThreads" in file ? file.chatThreads : null,
     chatMessages: "chatMessages" in file ? file.chatMessages : null,
+    generatedQuizzes: "generatedQuizzes" in file ? file.generatedQuizzes : null,
+    quizQuestionResults: "quizQuestionResults" in file ? file.quizQuestionResults : null,
+    quizErrorLinks: "quizErrorLinks" in file ? file.quizErrorLinks : null,
   };
 }
 
@@ -73,6 +76,9 @@ function uniqueChecks(backup: RestorableBackup): UniqueCheck[] {
     ["id de assistente", (backup.chatAssistants ?? []).map((assistant) => assistant.id)],
     ["id de conversa", (backup.chatThreads ?? []).map((thread) => thread.id)],
     ["id de mensagem", (backup.chatMessages ?? []).map((message) => message.id)],
+    ["id de quiz gerado", (backup.generatedQuizzes ?? []).map((quiz) => quiz.id)],
+    ["id de resultado de quiz", (backup.quizQuestionResults ?? []).map((result) => result.id)],
+    ["id de vínculo de erro", (backup.quizErrorLinks ?? []).map((link) => link.id)],
     ["flashcard de erro", (backup.errorNotes ?? []).flatMap((note) => (note.flashcardId ? [note.flashcardId] : []))],
   ];
 }
@@ -91,6 +97,7 @@ function dayReferenceChecks(backup: RestorableBackup): DayReferenceCheck[] {
     ["desafio", backup.challenges.map((challenge) => challenge.studyDayId)],
     ["card do Kanban", (backup.kanbanCards ?? []).flatMap((card) => (card.origin ? [card.origin.studyDayId] : []))],
     ["erro", (backup.errorNotes ?? []).flatMap((note) => (note.studyDayId ? [note.studyDayId] : []))],
+    ["quiz gerado", (backup.generatedQuizzes ?? []).map((quiz) => quiz.studyDayId)],
   ];
 }
 
@@ -107,6 +114,15 @@ function findMissingChatLinkProblem(backup: RestorableBackup): string | null {
   if (orphanThread) return "Uma conversa aponta para um assistente que não está no arquivo (" + orphanThread.assistantId + ").";
   const orphanMessage = (backup.chatMessages ?? []).find((message) => !threadIds.has(message.threadId));
   return orphanMessage ? "Uma mensagem aponta para uma conversa que não está no arquivo (" + orphanMessage.threadId + ")." : null;
+}
+
+function findMissingGeneratedQuizProblem(backup: RestorableBackup): string | null {
+  const quizIds = new Set((backup.generatedQuizzes ?? []).map((quiz) => quiz.id));
+  const cardIds = new Set((backup.kanbanCards ?? []).map((card) => card.id));
+  const orphanResult = (backup.quizQuestionResults ?? []).find((result) => !quizIds.has(result.quizId));
+  if (orphanResult) return "Um resultado de quiz aponta para um quiz que não está no arquivo (" + orphanResult.quizId + ").";
+  const orphanLink = (backup.quizErrorLinks ?? []).find((link) => !quizIds.has(link.quizId) || !cardIds.has(link.cardId));
+  return orphanLink ? "Um vínculo de erro aponta para um quiz ou card que não está no arquivo (" + orphanLink.id + ")." : null;
 }
 
 function findMissingDayProblem(backup: RestorableBackup): string | null {
@@ -134,7 +150,7 @@ export function parseBackup(content: string): BackupParseResult {
   if (!parsed.success) return { ok: false, error: summarizeBackupIssues(parsed.error.issues) };
 
   const backup = toRestorable(parsed.data);
-  const problem = findDuplicateProblem(backup) ?? findMissingDayProblem(backup) ?? findMissingFlashcardProblem(backup) ?? findMissingChatLinkProblem(backup);
+  const problem = findDuplicateProblem(backup) ?? findMissingDayProblem(backup) ?? findMissingFlashcardProblem(backup) ?? findMissingChatLinkProblem(backup) ?? findMissingGeneratedQuizProblem(backup);
   return problem ? { ok: false, error: problem } : { ok: true, backup };
 }
 
@@ -155,5 +171,7 @@ export function previewBackup(backup: RestorableBackup): BackupPreview {
     chatAssistants: backup.chatAssistants?.length ?? null,
     chatThreads: backup.chatThreads?.length ?? null,
     chatMessages: backup.chatMessages?.length ?? null,
+    generatedQuizzes: backup.generatedQuizzes?.length ?? null,
+    quizQuestionResults: backup.quizQuestionResults?.length ?? null,
   };
 }

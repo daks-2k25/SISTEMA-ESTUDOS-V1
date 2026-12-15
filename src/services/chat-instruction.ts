@@ -5,6 +5,7 @@ export interface InstructionParts {
   instruction: string;
   dayContext: string | null;
   courseSummary: string | null;
+  quizHistory: string | null;
 }
 
 export function truncateText(text: string, maxLength: number): string {
@@ -15,6 +16,7 @@ export function buildSystemInstruction(parts: InstructionParts): string {
   const sections = [parts.instruction.trim()];
   if (parts.dayContext) sections.push("## Contexto do dia\n" + parts.dayContext);
   if (parts.courseSummary) sections.push("## Resumo atual do curso\n" + parts.courseSummary);
+  if (parts.quizHistory) sections.push("## Quizzes anteriores\n" + parts.quizHistory);
   sections.push(FIXED_SECURITY_RULE);
   return sections.join("\n\n");
 }

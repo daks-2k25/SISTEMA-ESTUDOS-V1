@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Flag } from "lucide-react";
+import { submitGeneratedQuizAction } from "@/actions/generated-quiz-actions";
 import { saveQuizScore } from "@/actions/quiz-actions";
 import { QuizQuestionView } from "@/components/features/quiz/quiz-question-view";
 import { QuizResult, type SaveState } from "@/components/features/quiz/quiz-result";
@@ -12,8 +13,10 @@ import type { StudyDayKind } from "@/domain/study-day-kind";
 import { evaluateDayScore } from "@/services/quiz";
 import { calculateQuizScore, countCorrectAnswers, type QuizAnswers } from "@/services/quiz-session";
 
+export type QuizTarget = { type: "day"; studyDayId: string } | { type: "generated"; quizId: string };
+
 interface QuizRunnerProps {
-  studyDayId: string;
+  target: QuizTarget;
   dayNumber: number;
   kind: StudyDayKind;
   quiz: Quiz;
@@ -51,11 +54,12 @@ function useQuizKeyboard(actions: KeyboardActions) {
   }, []);
 }
 
-export function QuizRunner({ studyDayId, dayNumber, kind, quiz }: QuizRunnerProps) {
+export function QuizRunner({ target, dayNumber, kind, quiz }: QuizRunnerProps) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<QuizAnswers>({});
   const [showHint, setShowHint] = useState(false);
   const [saveState, setSaveState] = useState<SaveState | null>(null);
+  const [note, setNote] = useState<string | null>(null);
 
   const total = quiz.questions.length;
   const question = quiz.questions[index];
@@ -71,8 +75,16 @@ export function QuizRunner({ studyDayId, dayNumber, kind, quiz }: QuizRunnerProp
 
   async function finish() {
     setSaveState("saving");
-    const result = await saveQuizScore({ studyDayId, score });
+    if (target.type === "day") {
+      const result = await saveQuizScore({ studyDayId: target.studyDayId, score });
+      setSaveState(result.ok ? "saved" : "error");
+      return;
+    }
+    const result = await submitGeneratedQuizAction({ quizId: target.quizId, answers });
     setSaveState(result.ok ? "saved" : "error");
+    if (result.ok && result.data.cardsCreated > 0) {
+      setNote(result.data.cardsCreated + " card(s) de revisão criado(s) no Kanban, em Para estudar.");
+    }
   }
 
   function advance() {
@@ -90,6 +102,7 @@ export function QuizRunner({ studyDayId, dayNumber, kind, quiz }: QuizRunnerProp
     setAnswers({});
     setShowHint(false);
     setSaveState(null);
+    setNote(null);
   }
 
   useQuizKeyboard({
@@ -108,7 +121,10 @@ export function QuizRunner({ studyDayId, dayNumber, kind, quiz }: QuizRunnerProp
         total={total}
         feedback={evaluateDayScore(kind, score)}
         saveState={saveState}
-        dayNumber={dayNumber}
+        backHref={target.type === "day" ? "/?dia=" + dayNumber : "/kanban"}
+        backLabel={target.type === "day" ? "Voltar ao dia " + dayNumber : "Ir para o Kanban"}
+        savedLabel={target.type === "day" ? "Nota salva no dia." : "Resultado salvo. A nota do dia só muda se for maior."}
+        note={note}
         onRetry={retry}
       />
     );

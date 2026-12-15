@@ -17,6 +17,8 @@ const QUIZ: Quiz = {
       { id: "b", text: "B" },
       { id: "c", text: "C" },
     ],
+    kind: "multipla" as const,
+    code: null,
     correctOptionId: "a",
     explanation: "Porque sim.",
     hint: null,

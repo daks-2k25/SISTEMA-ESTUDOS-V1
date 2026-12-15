@@ -7,28 +7,29 @@ datasource db {
 }
 
 model StudyDay {
-  id             String           @id @default(cuid())
-  dayNumber      Int              @unique
-  scheduledDate  DateTime
-  sectionTitle   String
-  kind           String
-  courseLesson   Int?
-  moduleTitle    String
-  topicTitle     String
-  summaryContent String
-  keyTakeaways   String
-  checklistTasks String
-  isCompleted    Boolean          @default(false)
-  completedAt    DateTime?
-  minutesStudied Int              @default(0)
-  notes          String?
-  quizScore      Int?
-  difficulties   String?
-  quizContent    String?
-  flashcards     Flashcard[]
-  challenges     DailyChallenge[]
-  kanbanCards    KanbanCard[]
-  errorNotes     ErrorNote[]
+  id               String           @id @default(cuid())
+  dayNumber        Int              @unique
+  scheduledDate    DateTime
+  sectionTitle     String
+  kind             String
+  courseLesson     Int?
+  moduleTitle      String
+  topicTitle       String
+  summaryContent   String
+  keyTakeaways     String
+  checklistTasks   String
+  isCompleted      Boolean          @default(false)
+  completedAt      DateTime?
+  minutesStudied   Int              @default(0)
+  notes            String?
+  quizScore        Int?
+  difficulties     String?
+  quizContent      String?
+  generatedQuizzes GeneratedQuiz[]
+  flashcards       Flashcard[]
+  challenges       DailyChallenge[]
+  kanbanCards      KanbanCard[]
+  errorNotes       ErrorNote[]
 
   @@index([scheduledDate])
   @@index([isCompleted])
@@ -79,20 +80,21 @@ model SectionWork {
 }
 
 model KanbanCard {
-  id           String    @id @default(cuid())
-  title        String
-  description  String?
-  referenceUrl String?
-  sectionKey   String?
-  label        String?
-  labelColor   String?
-  studyDayId   String?
-  studyDay     StudyDay? @relation(fields: [studyDayId], references: [id], onDelete: SetNull)
-  sourceLesson Int?
-  column       String
-  position     Int
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id            String         @id @default(cuid())
+  title         String
+  description   String?
+  referenceUrl  String?
+  sectionKey    String?
+  label         String?
+  labelColor    String?
+  studyDayId    String?
+  studyDay      StudyDay?      @relation(fields: [studyDayId], references: [id], onDelete: SetNull)
+  sourceLesson  Int?
+  column        String
+  position      Int
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  quizErrorLink QuizErrorLink?
 
   @@index([column, position])
   @@index([studyDayId])
@@ -204,6 +206,7 @@ model ChatAssistant {
   useDayContext       Boolean      @default(false)
   attachCourseSummary Boolean      @default(false)
   historyLimit        Int          @default(20)
+  quizGenerator       Boolean      @default(false)
   position            Int          @default(0)
   createdAt           DateTime     @default(now())
   threads             ChatThread[]
@@ -238,4 +241,53 @@ model ChatUsage {
   date        String    @id
   count       Int       @default(0)
   activeUntil DateTime?
+}
+
+enum GeneratedQuizKind {
+  EXTRA
+  REFORCO
+}
+
+model GeneratedQuiz {
+  id           String               @id @default(cuid())
+  studyDayId   String
+  studyDay     StudyDay             @relation(fields: [studyDayId], references: [id], onDelete: Cascade)
+  kind         GeneratedQuizKind    @default(EXTRA)
+  topic        String
+  title        String
+  content      String
+  sourceQuizId String?
+  bestScore    Int?
+  attempts     Int                  @default(0)
+  createdAt    DateTime             @default(now())
+  results      QuizQuestionResult[]
+  errorLinks   QuizErrorLink[]
+
+  @@index([studyDayId])
+  @@index([sourceQuizId])
+}
+
+model QuizQuestionResult {
+  id             String        @id @default(cuid())
+  quizId         String
+  quiz           GeneratedQuiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  questionId     String
+  prompt         String
+  correct        Boolean
+  chosenOptionId String
+  attempt        Int
+  createdAt      DateTime      @default(now())
+
+  @@index([quizId])
+}
+
+model QuizErrorLink {
+  id         String        @id @default(cuid())
+  cardId     String        @unique
+  card       KanbanCard    @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  quizId     String
+  quiz       GeneratedQuiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  questionId String
+
+  @@index([quizId])
 }

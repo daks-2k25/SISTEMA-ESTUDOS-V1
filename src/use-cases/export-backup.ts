@@ -3,6 +3,7 @@ import type { ChatAssistantRepository, ChatThreadRepository } from "@/repositori
 import type { DailyChallengeRepository } from "@/repositories/daily-challenge-repository";
 import type { ErrorNoteRepository } from "@/repositories/error-note-repository";
 import type { FlashcardRepository } from "@/repositories/flashcard-repository";
+import type { GeneratedQuizRepository, QuizErrorLinkRepository } from "@/repositories/generated-quiz-repositories";
 import type { IdeaCardRepository } from "@/repositories/idea-card-repository";
 import type { KanbanCardRepository } from "@/repositories/kanban-card-repository";
 import type { PromptRepository } from "@/repositories/prompt-repository";
@@ -22,13 +23,15 @@ export interface BackupRepositories {
   prompts: PromptRepository;
   chatAssistants: ChatAssistantRepository;
   chatThreads: ChatThreadRepository;
+  generatedQuizzes: GeneratedQuizRepository;
+  quizErrorLinks: QuizErrorLinkRepository;
 }
 
 export async function exportBackup(
   repositories: BackupRepositories,
   now: Date,
 ): Promise<Backup> {
-  const [studyDays, flashcards, challenges, kanbanCards, sectionWorks, studyActivities, errorNotes, ideaCards, prompts, chatAssistants, chatThreads] = await Promise.all([
+  const [studyDays, flashcards, challenges, kanbanCards, sectionWorks, studyActivities, errorNotes, ideaCards, prompts, chatAssistants, chatThreads, generatedQuizzes, quizQuestionResults, quizErrorLinks] = await Promise.all([
     repositories.studyDays.findAll(),
     repositories.flashcards.findAll(),
     repositories.challenges.findAll(),
@@ -40,6 +43,9 @@ export async function exportBackup(
     repositories.prompts.findAll(),
     repositories.chatAssistants.findAll(),
     repositories.chatThreads.findAll(),
+    repositories.generatedQuizzes.findAll(),
+    repositories.generatedQuizzes.findAllResults(),
+    repositories.quizErrorLinks.findAll(),
   ]);
   const chatMessages = (await Promise.all(chatThreads.map((thread) => repositories.chatThreads.findMessages(thread.id)))).flat();
 
@@ -58,6 +64,9 @@ export async function exportBackup(
     chatAssistants,
     chatThreads,
     chatMessages,
+    generatedQuizzes,
+    quizQuestionResults,
+    quizErrorLinks,
   };
 }
 export function backupFileName(now: Date): string {
