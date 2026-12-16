@@ -242,5 +242,6 @@ Para começar uma trilha nova do zero, edite `START_DATE` em `prisma/seed-data/c
 <div align="center">
 
 Feito com 💜 e bastante café, um dia de cada vez.
+DevThiago
 
 </div>
