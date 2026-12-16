@@ -104,7 +104,7 @@ src/
 └── lib/            utilitários e montagem das dependências
 ```
 
-O desenvolvimento é feito em etapas pequenas, em parceria com IA (Claude Code). Cada etapa só termina com **testes, lint, checagem de tipos e build passando**.
+O desenvolvimento é feito em etapas pequenas, em auxílio com IA (Claude Code). Cada etapa só termina com **testes, lint, checagem de tipos e build passando**.
 
 ## 🚀 Como rodar
 
