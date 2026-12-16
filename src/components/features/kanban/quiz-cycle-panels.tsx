@@ -3,12 +3,61 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Lock, Sparkles, Target } from "lucide-react";
+import { Layers, Lock, Plus, Sparkles, Target } from "lucide-react";
+import { ErrorFlashcardDialog } from "@/components/features/kanban/error-flashcard-dialog";
+import { FlashcardReviewDialog, type ReviewableFlashcard } from "@/components/features/kanban/flashcard-review-dialog";
 import { generateReinforcementAction } from "@/actions/generated-quiz-actions";
 import { Button } from "@/components/ui/button";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import type { CyclePanel } from "@/use-cases/quiz-cycles";
+
+function describeFlashcards(panel: CyclePanel): string {
+  const { status } = panel;
+  return status.flashcardsDone + " de " + (status.total - status.removed) + " flashcards acertados";
+}
+
+function lockedReason(panel: CyclePanel): string {
+  if (panel.status.pending > 0) return "Estude os cards em Feito para liberar";
+  const missing = panel.status.flashcardsPending;
+  return missing === 1 ? "Falta 1 flashcard para liberar" : "Faltam " + missing + " flashcards para liberar";
+}
+
+function FlashcardStage({ panel }: { panel: CyclePanel }) {
+  const [creatingFor, setCreatingFor] = useState<string | null>(null);
+  const [reviewing, setReviewing] = useState<ReviewableFlashcard[] | null>(null);
+  const ready = panel.flashcards.flatMap((item) => (item.flashcard ? [item.flashcard] : []));
+  const unique = ready.filter((card, index) => ready.findIndex((other) => other.id === card.id) === index);
+  const missing = panel.flashcards.filter((item) => !item.flashcard);
+  const counted = panel.status.total - panel.status.removed;
+  const percentage = counted === 0 ? 100 : (panel.status.flashcardsDone / counted) * 100;
+
+  return (
+    <div className="space-y-2">
+      <ProgressBar value={percentage} label={describeFlashcards(panel)} />
+      <p className="text-sm text-ink-soft">2. {describeFlashcards(panel)}</p>
+      {missing.length > 0 ? (
+        <ul className="space-y-1.5">
+          {missing.map((item) => (
+            <li key={item.cardId} className="flex flex-wrap items-center gap-2 text-xs text-ink-soft">
+              <span className="min-w-0 flex-1 truncate">{item.cardTitle ?? "Erro do quiz"}</span>
+              <Button size="md" variant="secondary" icon={Plus} onClick={() => setCreatingFor(item.cardId)}>
+                Criar flashcard
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {unique.length > 0 ? (
+        <Button size="md" variant="secondary" icon={Layers} onClick={() => setReviewing(unique)}>
+          Revisar agora ({unique.length})
+        </Button>
+      ) : null}
+      <ErrorFlashcardDialog cardId={creatingFor} onClose={() => setCreatingFor(null)} />
+      <FlashcardReviewDialog cards={reviewing} onClose={() => setReviewing(null)} />
+    </div>
+  );
+}
 
 function describeProgress(panel: CyclePanel): string {
   const { status } = panel;
@@ -40,7 +89,7 @@ function PanelAction({ panel }: { panel: CyclePanel }) {
   if (!panel.status.unlocked) {
     return (
       <Button variant="secondary" size="md" icon={Lock} disabled>
-        Estude os cards em Feito para liberar
+        {lockedReason(panel)}
       </Button>
     );
   }
@@ -69,7 +118,8 @@ export function QuizCyclePanels({ panels }: { panels: CyclePanel[] }) {
               Reforço do quiz: {panel.title}
             </p>
             <ProgressBar value={percentage} label={describeProgress(panel)} />
-            <p className="text-sm text-ink-soft">{describeProgress(panel)}</p>
+            <p className="text-sm text-ink-soft">1. {describeProgress(panel)}</p>
+            {panel.reinforcementId ? null : <FlashcardStage panel={panel} />}
             <PanelAction panel={panel} />
           </div>
         );

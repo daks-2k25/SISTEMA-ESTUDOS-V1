@@ -17,7 +17,7 @@ interface TabsProps {
   ariaLabel: string;
 }
 
-function isActive(pathname: string, href: string): boolean {
+export function isActive(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
@@ -25,7 +25,7 @@ export function Tabs({ items, ariaLabel }: TabsProps) {
   const pathname = usePathname();
 
   return (
-    <nav aria-label={ariaLabel} className="-mx-1 overflow-x-auto px-1 pb-1">
+    <nav aria-label={ariaLabel} className="pb-1">
       <ul className="flex min-w-max gap-2">
         {items.map((item) => {
           const active = isActive(pathname, item.href);

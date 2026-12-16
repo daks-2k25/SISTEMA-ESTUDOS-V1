@@ -60,6 +60,11 @@ export class PrismaChatThreadRepository implements ChatThreadRepository {
     return rows.reverse().map(toMessage);
   }
 
+  async replaceMessageContent(id: string, expected: string, next: string): Promise<boolean> {
+    const result = await this.client.chatMessage.updateMany({ where: { id, content: expected }, data: { content: next } });
+    return result.count === 1;
+  }
+
   async addMessage(threadId: string, role: ChatRole, content: string): Promise<ChatMessage> {
     return toMessage(await this.client.chatMessage.create({ data: { threadId, role, content } }));
   }

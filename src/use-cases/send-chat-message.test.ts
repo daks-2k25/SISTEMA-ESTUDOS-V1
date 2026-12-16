@@ -14,6 +14,7 @@ import { InMemoryGeneratedQuizRepository } from "@/repositories/in-memory-genera
 import { buildQuiz } from "@/services/quiz-fixtures";
 import { FIXED_SECURITY_RULE } from "@/services/chat-instruction";
 import { decodeStream } from "@/services/chat-stream-protocol";
+import { splitReply } from "@/services/chat-proposals";
 import { sendChatMessage, type SendChatDependencies, type SendChatInput } from "@/use-cases/send-chat-message";
 
 const NOW = new Date("2026-12-10T15:00:00.000Z");
@@ -205,6 +206,48 @@ describe("sendChatMessage", () => {
     expect(decoded.error).toBe("Não foi possível obter a resposta agora. Tente novamente.");
     const saved = await late.threads.findMessages((await late.threads.findAll())[0].id);
     expect(saved.at(-1)?.content).toBe("parcial");
+  });
+
+  it("só entrega as ferramentas do sistema ao provedor quando a busca está ligada", async () => {
+    const off = await setup();
+    off.deps.createSystemToolbox = () => ({ declarations: [], proposals: [], execute: async () => ({}) });
+    await off.assistants.create(BASE_FIELDS);
+    await run(off);
+    expect(off.provider.requests[0].tools).toBeUndefined();
+    expect(off.provider.requests[0].systemInstruction).not.toContain("Acesso ao sistema");
+
+    const on = await setup();
+    on.deps.createSystemToolbox = off.deps.createSystemToolbox;
+    await on.assistants.create(BASE_FIELDS);
+    await run(on, { useSystem: true });
+    expect(on.provider.requests[0].tools).toBeDefined();
+    expect(on.provider.requests[0].systemInstruction).toContain("Acesso ao sistema");
+  });
+
+  it("anexa as propostas no fim da resposta e as salva junto com a mensagem", async () => {
+    const context = await setup();
+    const proposal = { id: "p1", status: "pendente", tipo: "kanban", dados: { titulo: "Revisar closures", descricao: null } } as const;
+    context.deps.createSystemToolbox = () => ({ declarations: [], proposals: [proposal], execute: async () => ({}) });
+    await context.assistants.create(BASE_FIELDS);
+
+    const result = await run(context, { useSystem: true });
+
+    const raw = result.ok ? result.raw : "";
+    expect(splitReply(raw)).toEqual({ text: "Olá, mundo", proposals: [proposal] });
+    const saved = await context.threads.findMessages(result.ok ? result.threadId : "");
+    expect(saved.at(-1)?.content).toBe(raw);
+  });
+
+  it("usa o modelo escolhido no chat e deixa o padrão do servidor quando não há escolha", async () => {
+    const standard = await setup();
+    await standard.assistants.create(BASE_FIELDS);
+    await run(standard);
+    expect(standard.provider.requests[0].model).toBeUndefined();
+
+    const chosen = await setup();
+    await chosen.assistants.create(BASE_FIELDS);
+    await run(chosen, { model: "gemini-3.5-flash" });
+    expect(chosen.provider.requests[0].model).toBe("gemini-3.5-flash");
   });
 
   it("recusa continuar uma conversa cujo assistente foi removido, mantendo as mensagens", async () => {

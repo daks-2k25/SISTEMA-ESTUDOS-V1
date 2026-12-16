@@ -14,12 +14,13 @@ import {
 import { MarkdownContent } from "@/components/ui/markdown-content";
 import { APP_TIME_ZONE } from "@/lib/app-config";
 import { formatDateTime } from "@/lib/format";
-import { flashcardRepository, studyDayRepository } from "@/lib/repositories";
+import { flashcardRepository, quizErrorLinkRepository, studyDayRepository } from "@/lib/repositories";
 import { isDayReleased, pickDefaultReleasedDay } from "@/services/release";
 import { getDueFlashcards, type DueFlashcard } from "@/use-cases/get-due-flashcards";
 
-function toStudyCard(card: DueFlashcard): StudyCard {
+function toStudyCard(card: DueFlashcard, explanations: Map<string, string>): StudyCard {
   return {
+    errorExplanation: explanations.get(card.id) ?? null,
     id: card.id,
     moduleTitle: card.moduleTitle,
     question: card.question,
@@ -45,10 +46,12 @@ function describeSession(sessionSize: number, totalDue: number): string {
 
 export async function FlashcardsSection() {
   await connection();
-  const [due, days] = await Promise.all([
+  const [due, days, sources] = await Promise.all([
     getDueFlashcards(flashcardRepository, new Date(), APP_TIME_ZONE),
     studyDayRepository.findSummaries(),
+    quizErrorLinkRepository.findFlashcardSources(),
   ]);
+  const explanations = new Map(sources.map((source) => [source.flashcardId, source.explanation]));
 
   const now = new Date();
   const releasedDays = days.filter((day) => isDayReleased(day, now, APP_TIME_ZONE));
@@ -86,7 +89,7 @@ export async function FlashcardsSection() {
       </nav>
 
       {due.cards.length > 0 ? (
-        <FlashcardsStudy cards={due.cards.map(toStudyCard)} />
+        <FlashcardsStudy cards={due.cards.map((card) => toStudyCard(card, explanations))} />
       ) : (
         <FlashcardsEmptyState
           nextReviewLabel={

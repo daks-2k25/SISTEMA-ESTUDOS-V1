@@ -3,7 +3,9 @@
 import { useEffect, useRef } from "react";
 import { Bot, User } from "lucide-react";
 import { ChatMarkdown } from "@/components/features/chat/chat-markdown";
+import { ProposalCard } from "@/components/features/chat/proposal-card";
 import { ReplyActions } from "@/components/features/chat/reply-actions";
+import { splitReply } from "@/services/chat-proposals";
 import type { ChatMessage } from "@/domain/chat";
 import { cn } from "@/lib/cn";
 import { lastUserQuestion } from "@/services/chat-reply-extract";
@@ -12,6 +14,30 @@ interface ChatMessageListProps {
   messages: ChatMessage[];
   isStreaming: boolean;
   dayNumber: number | null;
+  threadId: string | null;
+}
+
+interface AssistantReplyProps {
+  content: string;
+  question: string;
+  isPending: boolean;
+  isStreaming: boolean;
+  dayNumber: number | null;
+  threadId: string | null;
+}
+
+function AssistantReply({ content, question, isPending, isStreaming, dayNumber, threadId }: AssistantReplyProps) {
+  if (content === "") return <p className="text-ink-soft">Pensando...</p>;
+  const { text, proposals } = splitReply(content);
+  return (
+    <>
+      <ChatMarkdown content={text} />
+      {proposals.map((proposal) => (
+        <ProposalCard key={proposal.id} proposal={proposal} threadId={threadId} disabled={isStreaming} />
+      ))}
+      {!isPending && text !== "" ? <ReplyActions question={question} reply={text} dayNumber={dayNumber} /> : null}
+    </>
+  );
 }
 
 function MessageBubble({ message, children }: { message: ChatMessage; children: React.ReactNode }) {
@@ -35,7 +61,7 @@ function MessageBubble({ message, children }: { message: ChatMessage; children: 
   );
 }
 
-export function ChatMessageList({ messages, isStreaming, dayNumber }: ChatMessageListProps) {
+export function ChatMessageList({ messages, isStreaming, dayNumber, threadId }: ChatMessageListProps) {
   const endRef = useRef<HTMLDivElement>(null);
   const lastLength = messages[messages.length - 1]?.content.length ?? 0;
 
@@ -56,14 +82,16 @@ export function ChatMessageList({ messages, isStreaming, dayNumber }: ChatMessag
           <MessageBubble key={message.id} message={message}>
             {message.role === "USER" ? (
               <p className="whitespace-pre-wrap">{message.content}</p>
-            ) : message.content === "" ? (
-              <p className="text-ink-soft">Pensando...</p>
             ) : (
-              <ChatMarkdown content={message.content} />
+              <AssistantReply
+                content={message.content}
+                question={lastUserQuestion(messages, index)}
+                isPending={isPendingReply}
+                isStreaming={isStreaming}
+                dayNumber={dayNumber}
+                threadId={threadId}
+              />
             )}
-            {message.role === "ASSISTANT" && message.content !== "" && !isPendingReply ? (
-              <ReplyActions question={lastUserQuestion(messages, index)} reply={message.content} dayNumber={dayNumber} />
-            ) : null}
           </MessageBubble>
         );
       })}

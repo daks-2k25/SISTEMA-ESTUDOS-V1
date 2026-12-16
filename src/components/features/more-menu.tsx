@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Ellipsis, type LucideIcon } from "lucide-react";
+import { isActive } from "@/components/ui/tabs";
 import { cn } from "@/lib/cn";
 
 export interface MoreMenuItem {
   href: string;
   label: string;
   icon: LucideIcon;
+  badge?: number;
 }
 
 function useCloseOnOutsideClick(isOpen: boolean, close: () => void) {
@@ -43,7 +45,7 @@ export function MoreMenu({ items }: { items: MoreMenuItem[] }) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useCloseOnOutsideClick(isOpen, () => setIsOpen(false));
-  const hasActiveItem = items.some((item) => pathname.startsWith(item.href));
+  const hasActiveItem = items.some((item) => isActive(pathname, item.href));
 
   return (
     <div ref={containerRef} className="relative shrink-0">
@@ -80,6 +82,11 @@ export function MoreMenu({ items }: { items: MoreMenuItem[] }) {
                 >
                   <Icon aria-hidden className="size-4" />
                   {item.label}
+                  {item.badge !== undefined && item.badge > 0 ? (
+                    <span className="ml-auto rounded-sm bg-accent px-1.5 py-0.5 font-mono text-xs font-bold text-on-accent">
+                      {item.badge}
+                    </span>
+                  ) : null}
                 </Link>
               </li>
             );

@@ -1,6 +1,6 @@
 # DevJr 120
 
-App pessoal para organizar uma trilha de estudos de 120 dias (de dev júnior a pleno). Interface 100% em português do Brasil.
+App pessoal para organizar uma trilha de estudos de 120 dias (de estagiário a dev júnior). Interface 100% em português do Brasil.
 
 Estas regras valem para TODAS as fases e devem ser seguidas sempre.
 
@@ -50,7 +50,7 @@ Ao final de cada fase rode `npm run build` e `npx tsc --noEmit`, corrija tudo e 
 
 Chat com assistentes configuráveis (Gemini) já existe em `/chat`. A meta de acerto do quiz é 60% (nota 6,0); a avaliação de módulo continua com mínimo 70.
 
-### Fluxo do quiz gerado por IA (implementado; passos 1 a 6 abaixo já existem)
+### Fluxo do quiz gerado por IA (implementado; passos 1 a 8 abaixo já existem)
 
 1. Usuário informa o tema da aula ao assistente "Gerador de quiz"; o quiz é gerado sem repetir perguntas antigas e importado após prévia (pergunta adicional "quiz extra", sem substituir o quiz da trilha).
 2. Opção para escolher só múltipla escolha ou misto (múltipla escolha, "o que este código imprime?", completar lacuna).
@@ -58,7 +58,7 @@ Chat com assistentes configuráveis (Gemini) já existe em `/chat`. A meta de ac
 4. Cada erro vira card no Kanban em "Para estudar", com rótulo "Adicionado por Gemini" (também no botão "Adicionar ao Kanban" do chat). O card traz a explicação de por que a alternativa certa é a certa.
 5. Painel no topo do Kanban: "X de Y estudados". O quiz de reforço (só perguntas novas sobre os pontos errados) só é liberado quando todos os cards daquele quiz estiverem em FEITO. Card apagado deixa de contar. A regra de bloqueio fica no app, não na IA.
 6. Mapa de pontos fracos (temas com mais erros e ciclos de reforço) e histórico simples de ciclos (nota original, erros, nota do reforço).
-7. Flashcards a partir dos erros: o usuário quer discutir antes de decidir (ainda não implementado).
+7. Flashcards a partir dos erros (implementado): ao mover o card do erro para FEITO, a IA sugere um flashcard e o usuário aprova, edita ou dispensa. O reforço só libera com todos os cards em FEITO e cada flashcard acertado uma vez (ou dispensado).
 8. O quiz extra só altera a nota do dia se a nota nova for maior. Resultado por pergunta só é guardado para quizzes gerados (não para o quiz original do dia).
 
 ### Sugestões adiadas (voltar a propor ao usuário)
@@ -72,7 +72,7 @@ O `.env` não vai para o git. O resto sim.
 
 1. `git pull` na pasta do projeto.
 2. `npm install` (também gera o cliente do Prisma).
-3. No `.env` (já existente no PC de casa), acrescentar só `GEMINI_API_KEY="..."` (chave de https://aistudio.google.com/apikey). `GEMINI_MODEL` é opcional (padrão `gemini-3.5-flash`).
+3. No `.env` (já existente no PC de casa), acrescentar só `GEMINI_API_KEY="..."` (chave de https://aistudio.google.com/apikey). `GEMINI_MODEL` é opcional (padrão `gemini-3.5-flash-lite`; o `gemini-3.5-flash` é mais capaz, mas bem mais lento e dá 503 com frequência).
 4. Aplicar as migrations novas no banco do `.env`: `npx prisma migrate deploy`. Esse comando só cria tabelas novas e não apaga dados. Se o `.env` aponta para o banco de produção, a Vercel também roda isso sozinha no próximo deploy (script `vercel-build`).
 5. `npm run dev` e abrir `/chat/assistentes`; clicar em "Restaurar assistentes padrão" para criar Professor do curso, Tira-dúvidas e Gerador de quiz (ou rodar `npm run seed:chat`).
 6. Na Vercel: adicionar `GEMINI_API_KEY` em Settings > Environment Variables (Production e Preview) e fazer um novo deploy.

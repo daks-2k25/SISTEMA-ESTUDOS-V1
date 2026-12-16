@@ -32,6 +32,7 @@ export interface ChatThreadRepository {
   findMessages(threadId: string): Promise<ChatMessage[]>;
   findRecentMessages(threadId: string, limit: number): Promise<ChatMessage[]>;
   addMessage(threadId: string, role: ChatRole, content: string): Promise<ChatMessage>;
+  replaceMessageContent(id: string, expected: string, next: string): Promise<boolean>;
 }
 
 export interface ChatUsageRepository {

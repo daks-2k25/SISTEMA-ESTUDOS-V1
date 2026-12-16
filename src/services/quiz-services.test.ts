@@ -57,12 +57,12 @@ describe("formato do quiz", () => {
 describe("ciclo do quiz", () => {
   it("considera estudada a pergunta cujos cards estão todos em Feito", () => {
     const status = evaluateCycle(["q1", "q2", "q3"], [
-      { questionId: "q1", column: "FEITO" },
-      { questionId: "q2", column: "FEITO" },
-      { questionId: "q2", column: "PARA_ESTUDAR" },
+      { questionId: "q1", column: "FEITO", flashcardId: null, flashcardPassedAt: null, flashcardDismissed: false },
+      { questionId: "q2", column: "FEITO", flashcardId: null, flashcardPassedAt: null, flashcardDismissed: false },
+      { questionId: "q2", column: "PARA_ESTUDAR", flashcardId: null, flashcardPassedAt: null, flashcardDismissed: false },
     ]);
 
-    expect(status).toEqual({ total: 3, studied: 1, removed: 1, pending: 1, unlocked: false });
+    expect(status).toEqual({ total: 3, studied: 1, removed: 1, pending: 1, flashcardsDone: 0, flashcardsPending: 2, unlocked: false });
   });
 
   it("não libera quando não há erros", () => {

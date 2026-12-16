@@ -39,11 +39,22 @@ export interface QuizQuestionResult {
 
 export type NewQuizQuestionResult = Omit<QuizQuestionResult, "id" | "createdAt">;
 
-export interface QuizErrorLink {
-  id: string;
+export interface NewQuizErrorLink {
   cardId: string;
   quizId: string;
   questionId: string;
+}
+
+export interface QuizErrorLink extends NewQuizErrorLink {
+  id: string;
+  flashcardId: string | null;
+  flashcardPassedAt: Date | null;
+  flashcardDismissed: boolean;
+}
+
+export interface FlashcardErrorSource {
+  flashcardId: string;
+  explanation: string;
 }
 
 export interface QuizErrorLinkWithColumn extends QuizErrorLink {

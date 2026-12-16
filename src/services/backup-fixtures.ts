@@ -34,7 +34,7 @@ export function buildBackup(): Backup {
     chatMessages: [buildChatMessage()],
     generatedQuizzes: [buildGeneratedQuiz({ studyDayId: "dia-1" })],
     quizQuestionResults: [buildQuizResult()],
-    quizErrorLinks: [{ id: "vinculo-1", cardId: "kanban-1", quizId: "quiz-gerado-1", questionId: "q1" }],
+    quizErrorLinks: [{ id: "vinculo-1", cardId: "kanban-1", quizId: "quiz-gerado-1", questionId: "q1", flashcardId: null, flashcardPassedAt: null, flashcardDismissed: false }],
   };
 }
 

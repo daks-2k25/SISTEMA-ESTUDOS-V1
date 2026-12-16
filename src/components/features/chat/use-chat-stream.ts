@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ChatMessage } from "@/domain/chat";
+import type { ChatModelId } from "@/domain/chat-models";
 import { CHAT_GENERIC_ERROR_MESSAGE } from "@/domain/chat";
 import { decodeStream } from "@/services/chat-stream-protocol";
 
@@ -18,6 +19,8 @@ export interface StreamTarget {
 export interface OutgoingMessage {
   message: string;
   attachNotes: boolean;
+  useSystem: boolean;
+  model: ChatModelId | null;
 }
 
 function localMessage(role: ChatMessage["role"], content: string): ChatMessage {
@@ -34,7 +37,11 @@ async function readErrorMessage(response: Response): Promise<string> {
   return CHAT_GENERIC_ERROR_MESSAGE;
 }
 
-export function useChatStream(initialMessages: ChatMessage[], target: StreamTarget) {
+export function useChatStream(
+  initialMessages: ChatMessage[],
+  target: StreamTarget,
+  onSettled?: (createdThreadId: string | null) => void,
+) {
   const router = useRouter();
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [isStreaming, setIsStreaming] = useState(false);
@@ -91,11 +98,12 @@ export function useChatStream(initialMessages: ChatMessage[], target: StreamTarg
       } finally {
         controllerRef.current = null;
         setIsStreaming(false);
-        if (createdThreadId) router.replace("/chat?c=" + createdThreadId);
+        if (onSettled) onSettled(createdThreadId);
+        else if (createdThreadId) router.replace("/chat?c=" + createdThreadId);
         else router.refresh();
       }
     },
-    [consume, router, target],
+    [consume, onSettled, router, target],
   );
 
   const stop = useCallback(() => controllerRef.current?.abort(), []);

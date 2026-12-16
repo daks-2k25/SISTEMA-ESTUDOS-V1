@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "DevJr 120",
   description:
-    "Trilha de estudos de 120 dias para ir de dev júnior a pleno.",
+    "Trilha de estudos de 120 dias para ir de estagiário a dev júnior.",
 };
 
 export default function RootLayout({

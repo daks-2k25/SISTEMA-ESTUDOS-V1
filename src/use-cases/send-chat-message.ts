@@ -7,11 +7,14 @@ import {
   CHAT_NOTES_MAX_LENGTH,
   CHAT_RESPONSE_TIMEOUT_MS,
   CHAT_SUMMARY_MAX_LENGTH,
+  CHAT_TOOLS_LOCK_MS,
+  CHAT_TOOLS_TIMEOUT_MS,
   CHAT_UNAVAILABLE_MESSAGE,
   type ChatAssistant,
   type ChatThread,
   type ChatTurn,
 } from "@/domain/chat";
+import { isSlowChatModel, type ChatModelId } from "@/domain/chat-models";
 import { ChatProviderError, type ChatFailureKind, type ChatProvider } from "@/domain/chat-provider";
 import type { StudyDay } from "@/domain/study-day";
 import type { GeneratedQuizRepository } from "@/repositories/generated-quiz-repositories";
@@ -30,6 +33,8 @@ import {
 } from "@/services/chat-instruction";
 import { buildQuizHistoryContext } from "@/services/quiz-dedupe";
 import { encodeStreamError } from "@/services/chat-stream-protocol";
+import { describeProposalsForModel, encodeProposal } from "@/services/chat-proposals";
+import type { SystemToolbox } from "@/use-cases/chat-system-tools";
 import { titleFromMessage } from "@/services/chat-thread-title";
 import { getCourseSummary, type CourseSummaryRepositories } from "@/use-cases/get-course-summary";
 import { knownQuizzes } from "@/use-cases/generated-quizzes";
@@ -40,6 +45,7 @@ export interface SendChatDependencies extends CourseSummaryRepositories {
   usage: ChatUsageRepository;
   provider: ChatProvider;
   generatedQuizzes: GeneratedQuizRepository;
+  createSystemToolbox?: () => SystemToolbox;
 }
 
 export interface SendChatInput {
@@ -48,6 +54,8 @@ export interface SendChatInput {
   message: string;
   attachNotes: boolean;
   dayNumber: number | null;
+  useSystem?: boolean;
+  model?: ChatModelId | null;
 }
 
 export type SendChatResult =
@@ -56,9 +64,9 @@ export type SendChatResult =
 
 const FAILURE_MESSAGES: Record<ChatFailureKind, string> = {
   unavailable: CHAT_UNAVAILABLE_MESSAGE,
-  quota: "A cota do Gemini acabou por agora. Tente novamente mais tarde.",
-  blocked: "O Gemini bloqueou esta resposta pelo filtro de segurança. Reformule a pergunta.",
-  timeout: "A resposta demorou mais de 30 segundos. Tente novamente.",
+  quota: "A cota da IA acabou por agora. Tente novamente mais tarde.",
+  blocked: "A IA bloqueou esta resposta pelo filtro de segurança. Reformule a pergunta.",
+  timeout: "A resposta demorou demais. Tente novamente.",
   generic: CHAT_GENERIC_ERROR_MESSAGE,
 };
 
@@ -118,6 +126,7 @@ async function buildInstruction(
   dayText: string | null,
   now: Date,
   timeZone: string,
+  systemAccess: boolean,
 ): Promise<string> {
   const summary = assistant.attachCourseSummary
     ? truncateText(await getCourseSummary(deps, now, timeZone), CHAT_SUMMARY_MAX_LENGTH)
@@ -127,6 +136,7 @@ async function buildInstruction(
     dayContext: assistant.useDayContext ? dayText : null,
     courseSummary: summary,
     quizHistory: assistant.quizGenerator ? buildQuizHistoryContext(await knownQuizzes(deps)) : null,
+    systemAccess,
   });
 }
 
@@ -142,6 +152,7 @@ async function* relay(
   firstChunk: string,
   timeoutSignal: AbortSignal,
   now: () => Date,
+  toolbox: SystemToolbox | null,
 ): AsyncGenerator<string, void, void> {
   let reply = firstChunk;
   try {
@@ -149,6 +160,11 @@ async function* relay(
     for (let step = await chunks.next(); !step.done; step = await chunks.next()) {
       reply += step.value;
       yield step.value;
+    }
+    for (const proposal of toolbox?.proposals ?? []) {
+      const block = encodeProposal(proposal);
+      reply += block;
+      yield block;
     }
   } catch (error) {
     const kind = failureKindOf(error, timeoutSignal.aborted);
@@ -179,7 +195,11 @@ export async function sendChatMessage(
   if (isFailure(target)) return target;
 
   const dateKey = calendarDateKey(now, timeZone);
-  const claim = await deps.usage.claim(dateKey, CHAT_DAILY_LIMIT, now, new Date(now.getTime() + CHAT_LOCK_MS));
+  const toolbox = input.useSystem ? (deps.createSystemToolbox?.() ?? null) : null;
+  const model = input.model ?? null;
+  const needsMoreTime = toolbox !== null || isSlowChatModel(model);
+  const lockMs = needsMoreTime ? CHAT_TOOLS_LOCK_MS : CHAT_LOCK_MS;
+  const claim = await deps.usage.claim(dateKey, CHAT_DAILY_LIMIT, now, new Date(now.getTime() + lockMs));
   if (claim === "limit") return failure(429, CHAT_LIMIT_MESSAGE);
   if (claim === "busy") return failure(409, CHAT_BUSY_MESSAGE);
 
@@ -195,17 +215,17 @@ export async function sendChatMessage(
     await deps.threads.addMessage(thread.id, "USER", input.message);
 
     const dayContext = await loadDayContext(deps, input);
-    const systemInstruction = await buildInstruction(deps, assistant, dayContext.text, now, timeZone);
+    const systemInstruction = await buildInstruction(deps, assistant, dayContext.text, now, timeZone, toolbox !== null);
     const recent = await deps.threads.findRecentMessages(thread.id, assistant.historyLimit);
     const notes = input.attachNotes ? appendNotes(input.message, dayContext.day?.notes ?? null, CHAT_NOTES_MAX_LENGTH) : input.message;
     const turns = toProviderTurns(
-      recent.map((message) => ({ role: message.role, content: message.content })),
+      recent.map((message) => ({ role: message.role, content: describeProposalsForModel(message.content) })),
       notes,
     );
 
-    const timeoutSignal = AbortSignal.timeout(CHAT_RESPONSE_TIMEOUT_MS);
+    const timeoutSignal = AbortSignal.timeout(needsMoreTime ? CHAT_TOOLS_TIMEOUT_MS : CHAT_RESPONSE_TIMEOUT_MS);
     const signal = AbortSignal.any([requestSignal, timeoutSignal]);
-    const chunks = deps.provider.stream({ systemInstruction, turns, signal })[Symbol.asyncIterator]();
+    const chunks = deps.provider.stream({ systemInstruction, turns, signal, tools: toolbox ?? undefined, model: model ?? undefined })[Symbol.asyncIterator]();
 
     let firstChunk: string;
     try {
@@ -216,7 +236,7 @@ export async function sendChatMessage(
       return failure(FAILURE_STATUS[kind], FAILURE_MESSAGES[kind]);
     }
 
-    return { ok: true, threadId: thread.id, stream: relay(deps, thread.id, dateKey, chunks, firstChunk, timeoutSignal, () => new Date()) };
+    return { ok: true, threadId: thread.id, stream: relay(deps, thread.id, dateKey, chunks, firstChunk, timeoutSignal, () => new Date(), toolbox) };
   } catch {
     await deps.usage.release(dateKey);
     return failure(500, CHAT_GENERIC_ERROR_MESSAGE);

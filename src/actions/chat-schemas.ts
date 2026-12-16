@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CHAT_MODEL_IDS } from "@/domain/chat-models";
 import {
   ASSISTANT_DESCRIPTION_MAX_LENGTH,
   ASSISTANT_HISTORY_DEFAULT,
@@ -21,6 +22,8 @@ export const chatRequestSchema = z.object({
     .min(1, "Escreva uma mensagem")
     .max(CHAT_MESSAGE_MAX_LENGTH, "A mensagem pode ter até " + CHAT_MESSAGE_MAX_LENGTH + " caracteres"),
   attachNotes: z.boolean().default(false),
+  useSystem: z.boolean().default(false),
+  model: z.enum(CHAT_MODEL_IDS).nullable().default(null),
   dayNumber: z.number().int().positive().nullable().default(null),
 });
 
@@ -66,6 +69,11 @@ export const renameThreadSchema = z.object({
     .max(CHAT_THREAD_TITLE_MAX_LENGTH, "O título pode ter até " + CHAT_THREAD_TITLE_MAX_LENGTH + " caracteres"),
 });
 export const noInputSchema = z.object({});
+export const resolveProposalSchema = z.object({
+  threadId: idSchema,
+  proposalId: idSchema,
+  decision: z.enum(["confirmar", "descartar"]),
+});
 
 export const replyToKanbanSchema = z.object({
   question: z.string().max(CHAT_MESSAGE_MAX_LENGTH),

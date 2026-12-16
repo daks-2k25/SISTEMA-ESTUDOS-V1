@@ -1,0 +1,52 @@
+.chat-panel {
+  --app: #0c0624;
+  --surface: #150b33;
+  --surface-2: #24164f;
+  --ink: #f5f2fc;
+  --ink-soft: #cfc6ee;
+  --ink-faint: #9d91c9;
+  --line: #a78bfa55;
+  --accent: #ff5a1f;
+  --on-accent: #150b33;
+  --accent-ink: #ff8a5c;
+  --highlight: #a78bfa;
+  --tag: #2f1f62;
+  --tag-ink: #fde047;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #fb7185;
+  --code: #0c0624;
+  color-scheme: dark;
+  position: fixed;
+  top: .75rem;
+  bottom: .75rem;
+  right: .75rem;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: min(27rem, calc(100vw - 1.5rem));
+  color: var(--ink);
+  transition: width .55s cubic-bezier(.22,1,.36,1);
+  animation: chat-panel-warp .85s cubic-bezier(.16,1,.3,1) backwards;
+  transform-origin: right top;
+}
+.chat-panel[data-expanded="true"] { width: min(68rem, calc(100vw - 1.5rem)); }
+.chat-panel[data-open="false"] { display: none; }
+@keyframes chat-panel-warp { from { transform: scale(.15) rotate(-12deg); opacity: 0; filter: blur(14px) brightness(3); } }
+.chat-panel-star { position: absolute; pointer-events: none; background: #fff; animation: chat-panel-twinkle 2.6s steps(3) infinite; }
+@keyframes chat-panel-twinkle { 50% { opacity: .15; } }
+.chat-panel-comet { position: absolute; top: 8%; right: -30%; width: 9rem; height: 3px; pointer-events: none; opacity: 0; background: linear-gradient(90deg, #fff 0 12px, rgba(167,139,250,.7) 12px 4rem, transparent); animation: chat-panel-comet 6s ease-in infinite; }
+@keyframes chat-panel-comet { 0% { transform: translate(0,0) rotate(-32deg); opacity: 0; } 8% { opacity: 1; } 28%, 100% { transform: translate(-42rem, 26rem) rotate(-32deg); opacity: 0; } }
+.chat-panel-orbit { animation: chat-panel-spin 2.4s linear infinite; }
+@keyframes chat-panel-spin { to { transform: rotate(360deg); } }
+.chat-panel-step { animation: chat-panel-step .45s steps(4) backwards; }
+@keyframes chat-panel-step { from { transform: translateY(18px); opacity: 0; } }
+.chat-panel-hop { animation: chat-panel-hop .9s steps(2) infinite; }
+@keyframes chat-panel-hop { 50% { transform: translateY(-5px); } }
+.chat-panel-energy { width: 100%; }
+.chat-panel-energy[data-busy="true"] { animation: chat-panel-energy 1.2s steps(10) infinite; }
+@keyframes chat-panel-energy { from { width: 10%; } }
+@media (prefers-reduced-motion: reduce) {
+  .chat-panel, .chat-panel * { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,47 @@
+html[data-design="lavanda"] :is(.core-chat, .chat-panel) {
+  --lk-stage: linear-gradient(160deg, #ece4fc, #fbeef3 50%, #ffe3d1);
+  --lk-field: #fffdfe;
+  --lk-box: #fffdfe;
+  --lk-border: #c2410c3d;
+  --lk-user: #ff5a1f;
+  --lk-user-ink: #1f1147;
+  --lk-user-border: #1f1147;
+  --lk-shadow: rgba(255,90,31,.16);
+  --surface: #fbf4fa;
+  --surface-2: #f3e4f0;
+  --line: #1f114726;
+}
+html[data-design="lavanda"] :is(.core-chat, .chat-panel) {
+  --app: var(--surface);
+  --ink: #1f1147;
+  --ink-soft: #463a6e;
+  --ink-faint: #6b6190;
+  --accent-ink: #c2410c;
+  --highlight: #7c3aed;
+  --tag: #1f1147;
+  --tag-ink: #fde047;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #be123c;
+  --code: #1f1147;
+  color-scheme: light;
+  background: var(--lk-stage);
+  border-color: var(--lk-border);
+  box-shadow: 0 12px 40px var(--lk-shadow);
+}
+html[data-design="lavanda"] :is(.core-chat, .chat-panel) :is([class~="text-[#f5f2fc]"]) { color: var(--ink); }
+html[data-design="lavanda"] :is(.core-chat, .chat-panel) :is([class~="text-[#cfc6ee]"]) { color: var(--ink-soft); }
+html[data-design="lavanda"] :is(.core-chat, .chat-panel) :is([class~="text-[#9d91c9]"], [class~="placeholder:text-[#9d91c9]"]) { color: var(--ink-faint); }
+html[data-design="lavanda"] :is(.core-chat, .chat-panel) :is([class~="placeholder:text-[#9d91c9]"])::placeholder { color: var(--ink-faint); }
+html[data-design="lavanda"] :is(.core-chat, .chat-panel) :is([class~="text-[#ff8a5c]"]) { color: var(--accent-ink); }
+html[data-design="lavanda"] :is(.core-chat, .chat-panel) :is([class~="text-[#fde047]"]) { color: var(--highlight); }
+html[data-design="lavanda"] :is(.core-chat, .chat-panel) :is([class~="text-[#fbbf24]"]) { color: var(--warning); }
+html[data-design="lavanda"] :is(.core-chat, .chat-panel) :is([class~="text-[#fb7185]"]) { color: var(--danger); }
+html[data-design="lavanda"] :is(.core-chat, .chat-panel) :is([class~="hover:text-white"], [class~="hover:text-[#fde047]"]):hover { color: var(--ink); }
+html[data-design="lavanda"] :is(.core-chat, .chat-panel) :is([class~="bg-[#0c0624]"], [class~="bg-[#0c0624]/70"], [class~="bg-[#0c0624]/80"], [class~="bg-[#0c0624]/90"], [class~="bg-[#0c0624]/95"], [class~="bg-[#150b33]/80"], [class~="bg-[#150b33]/90"], [class~="bg-white/5"]) { background-color: var(--lk-field); }
+html[data-design="lavanda"] :is(.core-chat, .chat-panel) :is([class~="bg-[#24164f]"], [class~="bg-[#24164f]/70"]) { background-color: var(--lk-box); }
+html[data-design="lavanda"] :is(.core-chat, .chat-panel) :is([class~="hover:bg-white/10"], [class~="hover:bg-[#2f1f62]"]):hover { background-color: var(--surface-2); }
+html[data-design="lavanda"] :is(.core-chat, .chat-panel) :is([class~="border-white/10"], [class~="border-[#a78bfa]"], [class~="border-[#a78bfa]/25"], [class~="border-[#a78bfa]/30"], [class~="border-[#a78bfa]/35"], [class~="border-[#a78bfa]/40"], [class~="border-[#a78bfa]/50"], [class~="border-[#a78bfa]/60"]) { border-color: var(--lk-border); }
+html[data-design="lavanda"] :is(.core-chat, .chat-panel) [class~="bg-[#2f1f62]/90"] { background-color: var(--lk-user); color: var(--lk-user-ink); border-color: var(--lk-user-border); }
+html[data-design="lavanda"] :is(.core-chat, .chat-panel) .chat-panel-star { background: #7c3aed; }
+html[data-design="lavanda"] :is(.core-chat, .chat-panel) .chat-panel-comet { background: linear-gradient(90deg, #ff5a1f 0 12px, rgba(124,58,237,.6) 12px 4rem, transparent); }

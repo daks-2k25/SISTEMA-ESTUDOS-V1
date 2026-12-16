@@ -48,6 +48,7 @@ model Flashcard {
   easeFactor   Float      @default(2.5)
   repetitions  Int        @default(0)
   errorNote    ErrorNote?
+  quizErrorLinks QuizErrorLink[]
 
   @@index([nextReviewAt])
 }
@@ -288,6 +289,11 @@ model QuizErrorLink {
   quizId     String
   quiz       GeneratedQuiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
   questionId String
+  flashcardId        String?
+  flashcard          Flashcard? @relation(fields: [flashcardId], references: [id], onDelete: SetNull)
+  flashcardPassedAt  DateTime?
+  flashcardDismissed Boolean    @default(false)
 
   @@index([quizId])
+  @@index([flashcardId])
 }

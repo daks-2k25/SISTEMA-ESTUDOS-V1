@@ -1,6 +1,8 @@
 import type {
   GeneratedQuiz,
+  FlashcardErrorSource,
   NewGeneratedQuiz,
+  NewQuizErrorLink,
   NewQuizQuestionResult,
   QuizErrorLink,
   QuizErrorLinkWithColumn,
@@ -68,9 +70,38 @@ export class InMemoryQuizErrorLinkRepository implements QuizErrorLinkRepository 
       .map((link) => ({ ...link, column: existing.get(link.cardId) ?? "" }));
   }
 
-  async create(link: Omit<QuizErrorLink, "id">): Promise<void> {
+  async findByCardId(cardId: string): Promise<QuizErrorLink | null> {
+    const found = this.links.find((link) => link.cardId === cardId);
+    return found ? { ...found } : null;
+  }
+
+  async findFlashcardSources(): Promise<FlashcardErrorSource[]> {
+    const descriptions = new Map((await this.cards.findAll()).map((card) => [card.id, card.description]));
+    return this.links.flatMap((link) => {
+      const explanation = descriptions.get(link.cardId);
+      return link.flashcardId && explanation ? [{ flashcardId: link.flashcardId, explanation }] : [];
+    });
+  }
+
+  async create(link: NewQuizErrorLink): Promise<void> {
     this.sequence += 1;
-    this.links.push({ ...link, id: "vinculo-" + this.sequence });
+    this.links.push({ ...link, id: "vinculo-" + this.sequence, flashcardId: null, flashcardPassedAt: null, flashcardDismissed: false });
+  }
+
+  async attachFlashcard(linkId: string, flashcardId: string): Promise<void> {
+    this.patch((link) => link.id === linkId, { flashcardId, flashcardPassedAt: null, flashcardDismissed: false });
+  }
+
+  async dismissFlashcard(linkId: string): Promise<void> {
+    this.patch((link) => link.id === linkId, { flashcardDismissed: true });
+  }
+
+  async markFlashcardPassed(flashcardId: string, at: Date): Promise<void> {
+    this.patch((link) => link.flashcardId === flashcardId && link.flashcardPassedAt === null, { flashcardPassedAt: at });
+  }
+
+  private patch(matches: (link: QuizErrorLink) => boolean, changes: Partial<QuizErrorLink>): void {
+    this.links = this.links.map((link) => (matches(link) ? { ...link, ...changes } : link));
   }
 }
 

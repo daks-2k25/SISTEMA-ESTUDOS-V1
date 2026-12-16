@@ -198,6 +198,9 @@ const quizErrorLinkSchema = z.object({
   cardId: idSchema,
   quizId: idSchema,
   questionId: idSchema,
+  flashcardId: idSchema.nullable().default(null),
+  flashcardPassedAt: dateSchema.nullable().default(null),
+  flashcardDismissed: z.boolean().default(false),
 });
 
 const baseBackupSchema = z.object({

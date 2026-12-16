@@ -1,0 +1,63 @@
+.mascot {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .4rem;
+  pointer-events: none;
+}
+.mascot-button {
+  position: relative;
+  width: 5.5rem;
+  border-radius: 1rem;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+.mascot-body { display: block; transform-origin: 50% 100%; animation: mascot-idle 2.4s ease-in-out infinite; }
+.mascot-body[data-state="jump"] { animation: mascot-jump .7s ease-out; }
+.mascot-body[data-state="sleep"] { animation-duration: 4.5s; }
+@keyframes mascot-idle { 50% { transform: scale(1.04, .95); } }
+@keyframes mascot-jump {
+  15% { transform: scale(1.18, .78); }
+  45% { transform: translateY(-2.2rem) scale(.9, 1.14); }
+  78% { transform: scale(1.14, .84); }
+}
+.mascot-button[data-dragging="true"] { cursor: grabbing; }
+.mascot-body[data-state="moving"] { animation: none; }
+.mascot-flame { animation: mascot-flame .18s steps(2) infinite; }
+@keyframes mascot-flame { 50% { opacity: .55; } }
+.mascot-look { transition: transform .18s ease-out; }
+.mascot-eye { transform-box: fill-box; transform-origin: center; animation: mascot-blink 4.2s infinite; }
+.mascot-eye[data-asleep="true"] { animation: none; transform: scaleY(.22); }
+@keyframes mascot-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.mascot-bubble {
+  max-width: 13rem;
+  border: 2px solid #1f1147;
+  border-radius: .75rem .75rem .2rem .75rem;
+  background: #f5f2fc;
+  color: #1f1147;
+  padding: .5rem .7rem;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: .7rem;
+  font-weight: 700;
+  line-height: 1.35;
+  box-shadow: 3px 3px 0 #ff5a1f;
+}
+.mascot-zzz {
+  position: absolute;
+  top: -.6rem;
+  left: -.4rem;
+  color: var(--highlight);
+  font-family: var(--font-geist-mono), monospace;
+  font-weight: 800;
+  animation: mascot-zzz 2.2s ease-in-out infinite;
+}
+@keyframes mascot-zzz { 50% { transform: translate(-.4rem, -.7rem); opacity: .35; } }
+@media (prefers-reduced-motion: reduce) {
+  .mascot, .mascot * { animation: none !important; transition: none !important; }
+}

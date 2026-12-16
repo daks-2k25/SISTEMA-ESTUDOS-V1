@@ -21,6 +21,7 @@ export interface StudyCard {
   question: string;
   intervalPreview: Record<FlashcardRating, string>;
   answer: ReactNode;
+  errorExplanation: string | null;
 }
 
 interface FlashcardsStudyProps {
@@ -143,7 +144,10 @@ export function FlashcardsStudy({ cards }: FlashcardsStudyProps) {
         ariaLabel="Flashcard"
         className="min-h-80 p-6 sm:p-10"
       >
-        <Badge tone="highlight">{current.moduleTitle}</Badge>
+        <div className="flex flex-wrap gap-2">
+          <Badge tone="highlight">{current.moduleTitle}</Badge>
+          {current.errorExplanation ? <Badge tone="highlight">Veio de um erro</Badge> : null}
+        </div>
         <p className="mt-5 text-2xl font-bold leading-snug break-words whitespace-pre-line text-ink sm:text-3xl">
           {current.question}
         </p>
@@ -154,6 +158,12 @@ export function FlashcardsStudy({ cards }: FlashcardsStudyProps) {
               Resposta
             </p>
             {current.answer}
+            {current.errorExplanation ? (
+              <details key={current.id} className="mt-4 rounded-md border border-line p-3 text-sm">
+                <summary className="cursor-pointer font-semibold text-ink">Ver explicação</summary>
+                <p className="mt-3 break-words whitespace-pre-line text-ink-soft">{current.errorExplanation}</p>
+              </details>
+            ) : null}
           </div>
         ) : null}
       </GlassCard>

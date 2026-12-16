@@ -7,12 +7,18 @@ import {
   chatAssistantRepository,
   chatThreadRepository,
   chatUsageRepository,
+  dailyChallengeRepository,
   errorNoteRepository,
   flashcardRepository,
   generatedQuizRepository,
+  ideaCardRepository,
+  kanbanCardRepository,
+  promptRepository,
+  sectionWorkRepository,
   studyActivityRepository,
   studyDayRepository,
 } from "@/lib/repositories";
+import { createSystemToolbox } from "@/use-cases/chat-system-tools";
 import { sendChatMessage } from "@/use-cases/send-chat-message";
 
 export const maxDuration = 60;
@@ -49,6 +55,23 @@ export async function POST(request: Request): Promise<Response> {
       flashcards: flashcardRepository,
       studyActivities: studyActivityRepository,
       errorNotes: errorNoteRepository,
+      createSystemToolbox: () =>
+        createSystemToolbox(
+          {
+            studyDays: studyDayRepository,
+            flashcards: flashcardRepository,
+            studyActivities: studyActivityRepository,
+            errorNotes: errorNoteRepository,
+            kanbanCards: kanbanCardRepository,
+            challenges: dailyChallengeRepository,
+            generatedQuizzes: generatedQuizRepository,
+            sectionWorks: sectionWorkRepository,
+            ideas: ideaCardRepository,
+            prompts: promptRepository,
+          },
+          new Date(),
+          APP_TIME_ZONE,
+        ),
     },
     parsed.data,
     request.signal,

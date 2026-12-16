@@ -4,6 +4,7 @@ import { IdeaBoard } from "@/components/features/ideas/idea-board";
 import { QuizCyclePanels } from "@/components/features/kanban/quiz-cycle-panels";
 import { KanbanBoard } from "@/components/features/kanban/kanban-board";
 import {
+  flashcardRepository,
   generatedQuizRepository,
   ideaCardRepository,
   kanbanCardRepository,
@@ -16,11 +17,21 @@ import { getCyclePanels } from "@/use-cases/quiz-cycles";
 
 export async function KanbanSection() {
   await connection();
-  const [board, ideas, panels] = await Promise.all([
+  const [board, ideas, panels, links] = await Promise.all([
     getKanbanBoard(kanbanCardRepository),
     getIdeaBoard(ideaCardRepository),
-    getCyclePanels({ studyDays: studyDayRepository, generatedQuizzes: generatedQuizRepository, errorLinks: quizErrorLinkRepository }),
+    getCyclePanels({
+      studyDays: studyDayRepository,
+      generatedQuizzes: generatedQuizRepository,
+      errorLinks: quizErrorLinkRepository,
+      flashcards: flashcardRepository,
+      kanbanCards: kanbanCardRepository,
+    }),
+    quizErrorLinkRepository.findAll(),
   ]);
+  const flashcardCandidates = links
+    .filter((link) => link.flashcardId === null && !link.flashcardDismissed)
+    .map((link) => link.cardId);
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6">
@@ -38,7 +49,7 @@ export async function KanbanSection() {
         <h2 id="quadro-estudos" className="sr-only">
           Quadro de estudos
         </h2>
-        <KanbanBoard initialBoard={board} />
+        <KanbanBoard initialBoard={board} flashcardCandidates={flashcardCandidates} />
       </section>
       <section aria-labelledby="quadro-ideias" className="mt-6 space-y-4 border-t border-dashed border-line pt-8">
         <header className="space-y-2">

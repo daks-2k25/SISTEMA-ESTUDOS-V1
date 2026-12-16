@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { ActionResult } from "@/actions/action-result";
 import { runAction } from "@/actions/run-action";
 import { APP_TIME_ZONE } from "@/lib/app-config";
-import { flashcardRepository, studyActivityRepository, studyDayRepository } from "@/lib/repositories";
+import { flashcardRepository, quizErrorLinkRepository, studyActivityRepository, studyDayRepository } from "@/lib/repositories";
 import { createFlashcard as createFlashcardUseCase } from "@/use-cases/create-flashcard";
 import { rateFlashcard as rateFlashcardUseCase } from "@/use-cases/rate-flashcard";
 import { recordFlashcardReview } from "@/use-cases/study-activity";
@@ -28,6 +28,7 @@ export async function rateFlashcard(input: unknown): Promise<ActionResult<null>>
     handler: async (data) => {
       const now = new Date();
       await rateFlashcardUseCase(flashcardRepository, data, now);
+      if (data.rating > 1) await quizErrorLinkRepository.markFlashcardPassed(data.flashcardId, now);
       await recordFlashcardReview(studyActivityRepository, now, APP_TIME_ZONE);
       return null;
     },

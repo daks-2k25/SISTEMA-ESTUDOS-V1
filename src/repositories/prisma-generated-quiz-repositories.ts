@@ -1,5 +1,5 @@
 import type { GeneratedQuiz as QuizRow, PrismaClient, QuizErrorLink as LinkRow, QuizQuestionResult as ResultRow } from "@prisma/client";
-import type { GeneratedQuiz, NewGeneratedQuiz, NewQuizQuestionResult, QuizErrorLink, QuizErrorLinkWithColumn, QuizQuestionResult } from "@/domain/generated-quiz";
+import type { FlashcardErrorSource, GeneratedQuiz, NewGeneratedQuiz, NewQuizErrorLink, NewQuizQuestionResult, QuizErrorLink, QuizErrorLinkWithColumn, QuizQuestionResult } from "@/domain/generated-quiz";
 import { parseQuiz, serializeQuiz } from "@/lib/json-mappers";
 import type { GeneratedQuizRepository, QuizErrorLinkRepository } from "@/repositories/generated-quiz-repositories";
 
@@ -34,7 +34,15 @@ function toResult(row: ResultRow): QuizQuestionResult {
 }
 
 function toLink(row: LinkRow): QuizErrorLink {
-  return { id: row.id, cardId: row.cardId, quizId: row.quizId, questionId: row.questionId };
+  return {
+    id: row.id,
+    cardId: row.cardId,
+    quizId: row.quizId,
+    questionId: row.questionId,
+    flashcardId: row.flashcardId,
+    flashcardPassedAt: row.flashcardPassedAt,
+    flashcardDismissed: row.flashcardDismissed,
+  };
 }
 
 function present<Item>(items: Array<Item | null>): Item[] {
@@ -95,7 +103,40 @@ export class PrismaQuizErrorLinkRepository implements QuizErrorLinkRepository {
     return rows.map((row) => ({ ...toLink(row), column: row.card.column }));
   }
 
-  async create(link: Omit<QuizErrorLink, "id">): Promise<void> {
+  async findByCardId(cardId: string): Promise<QuizErrorLink | null> {
+    const row = await this.client.quizErrorLink.findUnique({ where: { cardId } });
+    return row ? toLink(row) : null;
+  }
+
+  async findFlashcardSources(): Promise<FlashcardErrorSource[]> {
+    const rows = await this.client.quizErrorLink.findMany({
+      where: { flashcardId: { not: null } },
+      select: { flashcardId: true, card: { select: { description: true } } },
+    });
+    return rows.flatMap((row) =>
+      row.flashcardId && row.card.description ? [{ flashcardId: row.flashcardId, explanation: row.card.description }] : [],
+    );
+  }
+
+  async create(link: NewQuizErrorLink): Promise<void> {
     await this.client.quizErrorLink.create({ data: link });
+  }
+
+  async attachFlashcard(linkId: string, flashcardId: string): Promise<void> {
+    await this.client.quizErrorLink.update({
+      where: { id: linkId },
+      data: { flashcardId, flashcardPassedAt: null, flashcardDismissed: false },
+    });
+  }
+
+  async dismissFlashcard(linkId: string): Promise<void> {
+    await this.client.quizErrorLink.update({ where: { id: linkId }, data: { flashcardDismissed: true } });
+  }
+
+  async markFlashcardPassed(flashcardId: string, at: Date): Promise<void> {
+    await this.client.quizErrorLink.updateMany({
+      where: { flashcardId, flashcardPassedAt: null },
+      data: { flashcardPassedAt: at },
+    });
   }
 }

@@ -1,6 +1,8 @@
 import type {
   GeneratedQuiz,
+  FlashcardErrorSource,
   NewGeneratedQuiz,
+  NewQuizErrorLink,
   NewQuizQuestionResult,
   QuizErrorLink,
   QuizErrorLinkWithColumn,
@@ -19,5 +21,10 @@ export interface GeneratedQuizRepository {
 export interface QuizErrorLinkRepository {
   findAll(): Promise<QuizErrorLink[]>;
   findByQuizId(quizId: string): Promise<QuizErrorLinkWithColumn[]>;
-  create(link: Omit<QuizErrorLink, "id">): Promise<void>;
+  findByCardId(cardId: string): Promise<QuizErrorLink | null>;
+  findFlashcardSources(): Promise<FlashcardErrorSource[]>;
+  create(link: NewQuizErrorLink): Promise<void>;
+  attachFlashcard(linkId: string, flashcardId: string): Promise<void>;
+  dismissFlashcard(linkId: string): Promise<void>;
+  markFlashcardPassed(flashcardId: string, at: Date): Promise<void>;
 }

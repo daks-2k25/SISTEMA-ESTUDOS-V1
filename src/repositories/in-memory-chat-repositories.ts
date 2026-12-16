@@ -117,6 +117,13 @@ export class InMemoryChatThreadRepository implements ChatThreadRepository {
     return { ...message };
   }
 
+  async replaceMessageContent(id: string, expected: string, next: string): Promise<boolean> {
+    const message = this.messages.find((item) => item.id === id);
+    if (!message || message.content !== expected) return false;
+    message.content = next;
+    return true;
+  }
+
   private require(id: string): ChatThread {
     const found = this.threads.find((thread) => thread.id === id);
     if (!found) throw new Error("Conversa não encontrada: " + id);

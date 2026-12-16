@@ -2,8 +2,12 @@ import type { ChatProvider } from "@/domain/chat-provider";
 import { ChatProviderError } from "@/domain/chat-provider";
 import { CHAT_LIMIT_MESSAGE, CHAT_BUSY_MESSAGE, CHAT_DAILY_LIMIT, CHAT_LOCK_MS, CHAT_RESPONSE_TIMEOUT_MS, CHAT_UNAVAILABLE_MESSAGE } from "@/domain/chat";
 import { InvalidInputError, NotFoundError } from "@/domain/errors";
-import type { GeneratedQuiz, QuizQuestionResult } from "@/domain/generated-quiz";
+import type { Flashcard } from "@/domain/flashcard";
+import type { GeneratedQuiz, QuizErrorLinkWithColumn, QuizQuestionResult } from "@/domain/generated-quiz";
+import type { KanbanCard } from "@/domain/kanban";
+import type { KanbanCardRepository } from "@/repositories/kanban-card-repository";
 import type { ChatUsageRepository } from "@/repositories/chat-repositories";
+import type { FlashcardRepository } from "@/repositories/flashcard-repository";
 import type { QuizErrorLinkRepository } from "@/repositories/generated-quiz-repositories";
 import { extractQuizJson } from "@/services/chat-reply-extract";
 import { calendarDateKey } from "@/services/dates";
@@ -13,7 +17,14 @@ import { parseQuizImport } from "@/services/quiz-import";
 import { buildReinforcementRequest, REINFORCEMENT_SYSTEM_INSTRUCTION } from "@/services/quiz-reinforcement-prompt";
 import { knownQuizzes, type GeneratedQuizDependencies } from "@/use-cases/generated-quizzes";
 
+export interface CycleFlashcard {
+  cardId: string;
+  cardTitle: string | null;
+  flashcard: { id: string; question: string; answer: string } | null;
+}
+
 export interface CyclePanel {
+  flashcards: CycleFlashcard[];
   quizId: string;
   title: string;
   topic: string;
@@ -49,14 +60,40 @@ async function evaluateQuiz(deps: CycleDependencies, quiz: GeneratedQuiz, quizze
   const wrongIds = latest.filter((result) => !result.correct).map((result) => result.questionId);
   const links = await deps.errorLinks.findByQuizId(quiz.id);
   const attemptAt = latest.reduce((newest, result) => (result.createdAt > newest ? result.createdAt : newest), new Date(0));
-  return { wrongIds, status: evaluateCycle(wrongIds, links), reinforcement: currentReinforcement(quiz, quizzes, attemptAt) };
+  return { wrongIds, links, status: evaluateCycle(wrongIds, links), reinforcement: currentReinforcement(quiz, quizzes, attemptAt) };
 }
 
-export async function getCyclePanels(deps: CycleDependencies): Promise<CyclePanel[]> {
-  const [quizzes, results, days] = await Promise.all([
+export interface CyclePanelDependencies extends CycleDependencies {
+  flashcards: FlashcardRepository;
+  kanbanCards: KanbanCardRepository;
+}
+
+function unresolvedFlashcards(
+  wrongIds: string[],
+  links: QuizErrorLinkWithColumn[],
+  flashcards: Flashcard[],
+  cards: KanbanCard[],
+): CycleFlashcard[] {
+  return links
+    .filter((link) => wrongIds.includes(link.questionId) && !link.flashcardDismissed)
+    .filter((link) => link.flashcardId === null || link.flashcardPassedAt === null)
+    .map((link) => {
+      const found = flashcards.find((item) => item.id === link.flashcardId);
+      return {
+        cardId: link.cardId,
+        cardTitle: cards.find((card) => card.id === link.cardId)?.title ?? null,
+        flashcard: found ? { id: found.id, question: found.question, answer: found.answer } : null,
+      };
+    });
+}
+
+export async function getCyclePanels(deps: CyclePanelDependencies): Promise<CyclePanel[]> {
+  const [quizzes, results, days, flashcards, cards] = await Promise.all([
     deps.generatedQuizzes.findAll(),
     deps.generatedQuizzes.findAllResults(),
     deps.studyDays.findAll(),
+    deps.flashcards.findAll(),
+    deps.kanbanCards.findAll(),
   ]);
   const panels: CyclePanel[] = [];
   for (const quiz of quizzes.filter((item) => item.attempts > 0)) {
@@ -71,6 +108,7 @@ export async function getCyclePanels(deps: CycleDependencies): Promise<CyclePane
       dayNumber: days.find((day) => day.id === quiz.studyDayId)?.dayNumber ?? null,
       status: evaluated.status,
       reinforcementId: evaluated.reinforcement?.id ?? null,
+      flashcards: unresolvedFlashcards(evaluated.wrongIds, evaluated.links, flashcards, cards),
     });
   }
   return panels;
@@ -78,7 +116,7 @@ export async function getCyclePanels(deps: CycleDependencies): Promise<CyclePane
 
 function failureMessage(error: unknown): string {
   if (error instanceof ChatProviderError && error.kind === "unavailable") return CHAT_UNAVAILABLE_MESSAGE;
-  if (error instanceof ChatProviderError && error.kind === "quota") return "A cota do Gemini acabou por agora. Tente novamente mais tarde.";
+  if (error instanceof ChatProviderError && error.kind === "quota") return "A cota da IA acabou por agora. Tente novamente mais tarde.";
   return "Não foi possível gerar o quiz de reforço agora. Tente novamente.";
 }
 
@@ -103,6 +141,9 @@ export async function generateReinforcementQuiz(
   const [quizzes, results] = await Promise.all([deps.generatedQuizzes.findAll(), deps.generatedQuizzes.findAllResults()]);
   const evaluated = await evaluateQuiz(deps, source, quizzes, results);
   if (evaluated.status.total === 0) throw new InvalidInputError("Este quiz não tem erros para reforçar.");
+  if (evaluated.status.pending === 0 && evaluated.status.flashcardsPending > 0) {
+    throw new InvalidInputError("Acerte os flashcards dos erros deste quiz (ou dispense os que não precisa) para liberar o reforço.");
+  }
   if (!evaluated.status.unlocked) {
     throw new InvalidInputError("Estude todos os cards do quiz (coluna Feito no Kanban) para liberar o reforço.");
   }
