@@ -3,6 +3,7 @@ import { PrismaStudyDayRepository } from "@/repositories/prisma-study-day-reposi
 import { PrismaFlashcardRepository } from "@/repositories/prisma-flashcard-repository";
 import { PrismaDailyChallengeRepository } from "@/repositories/prisma-daily-challenge-repository";
 import { PrismaKanbanCardRepository } from "@/repositories/prisma-kanban-card-repository";
+import { PrismaKanbanColumnRepository } from "@/repositories/prisma-kanban-column-repository";
 import { PrismaSectionWorkRepository } from "@/repositories/prisma-section-work-repository";
 import { PrismaLoginAttemptRepository } from "@/repositories/prisma-login-attempt-repository";
 import { PrismaStudyActivityRepository } from "@/repositories/prisma-study-activity-repository";
@@ -22,6 +23,7 @@ export const dailyChallengeRepository = new PrismaDailyChallengeRepository(
 );
 export const loginAttemptRepository = new PrismaLoginAttemptRepository(prisma);
 export const kanbanCardRepository = new PrismaKanbanCardRepository(prisma);
+export const kanbanColumnRepository = new PrismaKanbanColumnRepository(prisma);
 export const sectionWorkRepository = new PrismaSectionWorkRepository(prisma);
 export const studyActivityRepository = new PrismaStudyActivityRepository(prisma);
 export const backupRestorer = new PrismaBackupRestorer(prisma);

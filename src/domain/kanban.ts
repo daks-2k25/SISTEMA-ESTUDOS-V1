@@ -5,9 +5,32 @@ export const KANBAN_COLUMNS = [
   { id: "FEITO", label: "Feito" },
 ] as const;
 
-export type KanbanColumnId = (typeof KANBAN_COLUMNS)[number]["id"];
+export type FixedKanbanColumnId = (typeof KANBAN_COLUMNS)[number]["id"];
 
-export const KANBAN_COLUMN_IDS = KANBAN_COLUMNS.map((column) => column.id) as [KanbanColumnId, ...KanbanColumnId[]];
+export type KanbanColumnId = string;
+
+export const KANBAN_COLUMN_IDS = KANBAN_COLUMNS.map((column) => column.id) as [FixedKanbanColumnId, ...FixedKanbanColumnId[]];
+
+export interface KanbanColumnOption {
+  id: KanbanColumnId;
+  label: string;
+}
+
+export interface KanbanColumn extends KanbanColumnOption {
+  position: number;
+}
+
+export const FALLBACK_COLUMN_ID = "PARA_ESTUDAR";
+
+export const COLUMN_LABEL_MAX_LENGTH = 40;
+
+export const MAX_CUSTOM_COLUMNS = 12;
+
+export function mergeColumns(custom: readonly KanbanColumn[]): KanbanColumnOption[] {
+  const done = KANBAN_COLUMNS.filter((column) => column.id === "FEITO");
+  const before = KANBAN_COLUMNS.filter((column) => column.id !== "FEITO");
+  return [...before, ...custom.map(({ id, label }) => ({ id, label })), ...done];
+}
 
 export const IN_PROGRESS_LIMIT = 3;
 
@@ -46,12 +69,12 @@ export interface KanbanCard extends KanbanCardFields {
 
 export type KanbanBoard = Record<KanbanColumnId, KanbanCard[]>;
 
-export function isKanbanColumnId(value: string): value is KanbanColumnId {
+export function isFixedColumnId(value: string): value is FixedKanbanColumnId {
   return (KANBAN_COLUMN_IDS as readonly string[]).includes(value);
 }
 
-export function columnLabelOf(column: KanbanColumnId): string {
-  return KANBAN_COLUMNS.find((item) => item.id === column)?.label ?? column;
+export function columnLabelOf(column: KanbanColumnId, columns: readonly KanbanColumnOption[] = KANBAN_COLUMNS): string {
+  return columns.find((item) => item.id === column)?.label ?? column;
 }
 
 export function hasTooManyInProgress(column: KanbanColumnId, cardCount: number): boolean {

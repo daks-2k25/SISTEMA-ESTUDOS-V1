@@ -3,7 +3,7 @@ import type { DailyChallenge } from "@/domain/daily-challenge";
 import type { ErrorNote } from "@/domain/error-note";
 import type { Flashcard } from "@/domain/flashcard";
 import type { IdeaCard } from "@/domain/idea";
-import type { KanbanCard } from "@/domain/kanban";
+import type { KanbanCard, KanbanColumn } from "@/domain/kanban";
 import type { GeneratedQuiz, QuizErrorLink, QuizQuestionResult } from "@/domain/generated-quiz";
 import type { Prompt } from "@/domain/prompt";
 import type { SectionWork } from "@/domain/section-work";
@@ -22,6 +22,7 @@ export interface Backup {
   studyDays: StudyDay[];
   flashcards: Flashcard[];
   challenges: DailyChallenge[];
+  kanbanColumns: KanbanColumn[];
   kanbanCards: KanbanCard[];
   sectionWorks: SectionWork[];
   studyActivities: StudyActivity[];
@@ -42,6 +43,7 @@ export interface RestorableBackup {
   studyDays: StudyDay[];
   flashcards: Flashcard[];
   challenges: DailyChallenge[];
+  kanbanColumns: KanbanColumn[] | null;
   kanbanCards: KanbanCard[] | null;
   sectionWorks: SectionWork[] | null;
   studyActivities: StudyActivity[] | null;

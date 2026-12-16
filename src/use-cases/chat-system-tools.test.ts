@@ -12,6 +12,7 @@ import { InMemorySectionWorkRepository } from "@/repositories/in-memory-section-
 import { InMemoryStudyActivityRepository } from "@/repositories/in-memory-study-activity-repository";
 import { buildStudyDay, InMemoryStudyDayRepository } from "@/repositories/in-memory-study-day-repository";
 import { describeProposalsForModel, encodeProposal, splitReply } from "@/services/chat-proposals";
+import { InMemoryKanbanColumnRepository } from "@/repositories/in-memory-kanban-column-repository";
 import { createSystemToolbox, type SystemToolRepositories } from "@/use-cases/chat-system-tools";
 import { resolveChatProposal } from "@/use-cases/resolve-chat-proposal";
 
@@ -25,6 +26,7 @@ function repositories(): SystemToolRepositories {
     studyActivities: new InMemoryStudyActivityRepository(),
     errorNotes: new InMemoryErrorNoteRepository(),
     kanbanCards: new InMemoryKanbanCardRepository(),
+    kanbanColumns: new InMemoryKanbanColumnRepository(),
     challenges: new InMemoryDailyChallengeRepository(),
     generatedQuizzes: new InMemoryGeneratedQuizRepository(),
     sectionWorks: new InMemorySectionWorkRepository(),

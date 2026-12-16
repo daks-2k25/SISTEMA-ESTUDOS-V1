@@ -101,6 +101,12 @@ model KanbanCard {
   @@index([studyDayId])
 }
 
+model KanbanColumn {
+  id       String @id @default(cuid())
+  label    String
+  position Int
+}
+
 model LoginAttempt {
   id          String   @id @default(cuid())
   ip          String

@@ -15,7 +15,7 @@ import type { ErrorFormPrefill } from "@/use-cases/error-notes";
 
 const FIELD_CLASS = "w-full rounded-md border border-line bg-surface-2 px-3 py-2.5 text-sm text-ink placeholder:text-ink-faint";
 const CODE_CLASS = FIELD_CLASS + " font-mono";
-const LABEL_CLASS = "text-sm font-semibold text-ink";
+const LABEL_CLASS = "text-sm font-semibold text-ink ";
 
 function textOrNull(data: FormData, name: string): string | null {
   const value = String(data.get(name) ?? "");

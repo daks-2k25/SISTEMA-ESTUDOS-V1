@@ -6,6 +6,7 @@ import type { FlashcardRepository } from "@/repositories/flashcard-repository";
 import type { GeneratedQuizRepository, QuizErrorLinkRepository } from "@/repositories/generated-quiz-repositories";
 import type { IdeaCardRepository } from "@/repositories/idea-card-repository";
 import type { KanbanCardRepository } from "@/repositories/kanban-card-repository";
+import type { KanbanColumnRepository } from "@/repositories/kanban-column-repository";
 import type { PromptRepository } from "@/repositories/prompt-repository";
 import type { SectionWorkRepository } from "@/repositories/section-work-repository";
 import type { StudyActivityRepository } from "@/repositories/study-activity-repository";
@@ -16,6 +17,7 @@ export interface BackupRepositories {
   flashcards: FlashcardRepository;
   challenges: DailyChallengeRepository;
   kanbanCards: KanbanCardRepository;
+  kanbanColumns: KanbanColumnRepository;
   sectionWorks: SectionWorkRepository;
   studyActivities: StudyActivityRepository;
   errorNotes: ErrorNoteRepository;
@@ -47,6 +49,7 @@ export async function exportBackup(
     repositories.generatedQuizzes.findAllResults(),
     repositories.quizErrorLinks.findAll(),
   ]);
+  const kanbanColumns = await repositories.kanbanColumns.findAll();
   const chatMessages = (await Promise.all(chatThreads.map((thread) => repositories.chatThreads.findMessages(thread.id)))).flat();
 
   return {
@@ -55,6 +58,7 @@ export async function exportBackup(
     studyDays,
     flashcards,
     challenges,
+    kanbanColumns,
     kanbanCards,
     sectionWorks,
     studyActivities,

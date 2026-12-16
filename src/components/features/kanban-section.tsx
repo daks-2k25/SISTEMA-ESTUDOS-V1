@@ -8,17 +8,20 @@ import {
   generatedQuizRepository,
   ideaCardRepository,
   kanbanCardRepository,
+  kanbanColumnRepository,
   quizErrorLinkRepository,
   studyDayRepository,
 } from "@/lib/repositories";
 import { getIdeaBoard } from "@/use-cases/ideas";
 import { getKanbanBoard } from "@/use-cases/kanban";
+import { listKanbanColumns } from "@/use-cases/kanban-columns";
 import { getCyclePanels } from "@/use-cases/quiz-cycles";
 
 export async function KanbanSection() {
   await connection();
+  const columns = await listKanbanColumns(kanbanColumnRepository);
   const [board, ideas, panels, links] = await Promise.all([
-    getKanbanBoard(kanbanCardRepository),
+    getKanbanBoard(kanbanCardRepository, columns),
     getIdeaBoard(ideaCardRepository),
     getCyclePanels({
       studyDays: studyDayRepository,
@@ -49,7 +52,7 @@ export async function KanbanSection() {
         <h2 id="quadro-estudos" className="sr-only">
           Quadro de estudos
         </h2>
-        <KanbanBoard initialBoard={board} flashcardCandidates={flashcardCandidates} />
+        <KanbanBoard columns={columns} initialBoard={board} flashcardCandidates={flashcardCandidates} />
       </section>
       <section aria-labelledby="quadro-ideias" className="mt-6 space-y-4 border-t border-dashed border-line pt-8">
         <header className="space-y-2">

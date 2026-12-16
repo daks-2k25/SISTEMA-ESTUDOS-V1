@@ -7,7 +7,7 @@ import { moveCardToColumn } from "@/actions/kanban-actions";
 import { MoveToColumnSelect } from "@/components/features/board/move-to-column-select";
 import { Badge } from "@/components/ui/badge";
 import { CardTitle, GlassCard } from "@/components/ui/glass-card";
-import { KANBAN_COLUMNS, columnLabelOf, type KanbanCard, type KanbanColumnId } from "@/domain/kanban";
+import { columnLabelOf, type KanbanCard, type KanbanColumnId, type KanbanColumnOption } from "@/domain/kanban";
 
 interface ColumnChange {
   cardId: string;
@@ -18,20 +18,20 @@ function applyColumnChange(cards: KanbanCard[], change: ColumnChange): KanbanCar
   return cards.map((card) => (card.id === change.cardId ? { ...card, column: change.column } : card));
 }
 
-function DayCardRow({ card, onMove }: { card: KanbanCard; onMove: (column: KanbanColumnId) => void }) {
+function DayCardRow({ card, columns, onMove }: { card: KanbanCard; columns: KanbanColumnOption[]; onMove: (column: KanbanColumnId) => void }) {
   return (
     <li className="flex flex-col gap-2 rounded-md border border-line bg-surface-2 p-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0 space-y-1">
-        <Badge tone={card.column === "FEITO" ? "success" : "neutral"}>{columnLabelOf(card.column)}</Badge>
+        <Badge tone={card.column === "FEITO" ? "success" : "neutral"}>{columnLabelOf(card.column, columns)}</Badge>
         <p className="font-semibold break-words text-ink">{card.title}</p>
         {card.description ? <p className="line-clamp-2 text-sm whitespace-pre-line text-ink-soft">{card.description}</p> : null}
       </div>
-      <MoveToColumnSelect cardTitle={card.title} columns={KANBAN_COLUMNS} current={card.column} onMove={onMove} className="shrink-0" />
+      <MoveToColumnSelect cardTitle={card.title} columns={columns} current={card.column} onMove={onMove} className="shrink-0" />
     </li>
   );
 }
 
-export function DayCardsCard({ cards }: { cards: KanbanCard[] }) {
+export function DayCardsCard({ cards, columns }: { cards: KanbanCard[]; columns: KanbanColumnOption[] }) {
   const [optimisticCards, applyOptimistic] = useOptimistic(cards, applyColumnChange);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
@@ -61,7 +61,7 @@ export function DayCardsCard({ cards }: { cards: KanbanCard[] }) {
       ) : (
         <ul className="space-y-2">
           {optimisticCards.map((card) => (
-            <DayCardRow key={card.id} card={card} onMove={(column) => handleMove(card.id, column)} />
+            <DayCardRow key={card.id} card={card} columns={columns} onMove={(column) => handleMove(card.id, column)} />
           ))}
         </ul>
       )}

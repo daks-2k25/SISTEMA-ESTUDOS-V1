@@ -36,6 +36,7 @@ export interface DragBoardProps<Column extends string, Card extends TitledBoardC
   renderContent: (card: Card) => ReactNode;
   renderFooter?: (card: Card) => ReactNode;
   renderNotice?: (column: Column, count: number) => ReactNode;
+  renderColumnActions?: (column: BoardColumnOption<Column>) => ReactNode;
   isVisible?: (card: Card) => boolean;
   normalize?: (board: BoardState<Column, Card>) => BoardState<Column, Card>;
   onRequestCreate: (column: Column) => void;
@@ -147,7 +148,7 @@ export function DragBoard<Column extends string, Card extends TitledBoardCard<Co
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {columns.map((column) => {
-            const cards = board[column.id].filter(visible);
+            const cards = (board[column.id] ?? []).filter(visible);
             return (
               <BoardColumn
                 key={column.id}
@@ -156,6 +157,7 @@ export function DragBoard<Column extends string, Card extends TitledBoardCard<Co
                 count={cards.length}
                 cardIds={cards.map((card) => card.id)}
                 notice={renderNotice?.(column.id, cards.length)}
+                actions={props.renderColumnActions?.(column)}
                 onCreate={() => onRequestCreate(column.id)}
               >
                 {cards.map((card) => (

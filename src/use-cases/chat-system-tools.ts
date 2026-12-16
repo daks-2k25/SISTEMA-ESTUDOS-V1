@@ -7,12 +7,14 @@ import {
 } from "@/domain/chat-proposal";
 import type { ChatToolbox, ChatToolDeclaration } from "@/domain/chat-tools";
 import { ERROR_CATEGORY_IDS } from "@/domain/error-note";
-import { KANBAN_COLUMN_IDS } from "@/domain/kanban";
+import { columnLabelOf } from "@/domain/kanban";
 import type { StudyDay } from "@/domain/study-day";
 import type { DailyChallengeRepository } from "@/repositories/daily-challenge-repository";
 import type { GeneratedQuizRepository } from "@/repositories/generated-quiz-repositories";
 import type { IdeaCardRepository } from "@/repositories/idea-card-repository";
 import type { KanbanCardRepository } from "@/repositories/kanban-card-repository";
+import type { KanbanColumnRepository } from "@/repositories/kanban-column-repository";
+import { listKanbanColumns } from "@/use-cases/kanban-columns";
 import type { PromptRepository } from "@/repositories/prompt-repository";
 import type { SectionWorkRepository } from "@/repositories/section-work-repository";
 import { truncateText } from "@/services/chat-instruction";
@@ -21,6 +23,7 @@ import { getCourseSummary, type CourseSummaryRepositories } from "@/use-cases/ge
 
 export interface SystemToolRepositories extends CourseSummaryRepositories {
   kanbanCards: KanbanCardRepository;
+  kanbanColumns: KanbanColumnRepository;
   challenges: DailyChallengeRepository;
   generatedQuizzes: GeneratedQuizRepository;
   sectionWorks: SectionWorkRepository;
@@ -152,15 +155,17 @@ const READ_TOOLS: Tool[] = [
   defineTool(
     "buscar_kanban",
     "Cards do Kanban de estudos, com a coluna de cada um.",
-    z.object({ texto: searchText, coluna: z.enum(KANBAN_COLUMN_IDS).optional() }),
+    z.object({ texto: searchText, coluna: z.string().optional() }),
     async (context, args) => {
+      const columns = await listKanbanColumns(context.repositories.kanbanColumns);
+      const wanted = args.coluna?.toLocaleLowerCase("pt-BR");
       const cards = (await context.repositories.kanbanCards.findAll())
-        .filter((card) => !args.coluna || card.column === args.coluna)
+        .filter((card) => !wanted || [card.column, columnLabelOf(card.column, columns)].some((name) => name.toLocaleLowerCase("pt-BR") === wanted))
         .filter((card) => matches(args.texto, [card.title, card.description, card.label]));
       return listed(
         cards.map((card) => ({
           titulo: card.title,
-          coluna: card.column,
+          coluna: columnLabelOf(card.column, columns),
           descricao: short(card.description),
           rotulo: card.label,
           link: card.referenceUrl,

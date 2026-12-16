@@ -1,3 +1,4 @@
+import { InMemoryKanbanColumnRepository } from "@/repositories/in-memory-kanban-column-repository";
 import { describe, expect, it } from "vitest";
 import {
   InMemoryDailyChallengeRepository,
@@ -44,6 +45,7 @@ describe("exportBackup", () => {
         flashcards: new InMemoryFlashcardRepository([buildFlashcard()]),
         challenges: new InMemoryDailyChallengeRepository([buildChallenge()]),
         kanbanCards: new InMemoryKanbanCardRepository([buildKanbanCard()]),
+        kanbanColumns: new InMemoryKanbanColumnRepository(),
         sectionWorks: new InMemorySectionWorkRepository([buildSectionWork()]),
         studyActivities: new InMemoryStudyActivityRepository([buildStudyActivity()]),
         errorNotes: new InMemoryErrorNoteRepository([buildErrorNote()]),

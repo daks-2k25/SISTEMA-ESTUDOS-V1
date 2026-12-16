@@ -2,16 +2,20 @@
 
 import { useState } from "react";
 import { createCard, deleteCard, moveCard, moveCardToColumn, updateCard } from "@/actions/kanban-actions";
-import { Layers } from "lucide-react";
+import { Columns3, Layers, Pencil, Plus } from "lucide-react";
+import { KanbanColumnDialog, type ColumnEditing } from "@/components/features/kanban/kanban-column-dialog";
+import { Button } from "@/components/ui/button";
 import { DragBoard } from "@/components/features/board/drag-board";
 import { stopKeyboardDrag } from "@/components/features/board/board-card-item";
 import { ErrorFlashcardDialog } from "@/components/features/kanban/error-flashcard-dialog";
 import { KanbanCardDialog } from "@/components/features/kanban/kanban-card-dialog";
 import { KanbanCardLinks, KanbanCardView } from "@/components/features/kanban/kanban-card-item";
 import {
-  KANBAN_COLUMNS,
+  FALLBACK_COLUMN_ID,
   columnLabelOf,
   hasTooManyInProgress,
+  isFixedColumnId,
+  type KanbanColumnOption,
   type KanbanBoard as Board,
   type KanbanCard,
   type KanbanCardFields,
@@ -33,6 +37,19 @@ function InProgressNotice({ column, count }: { column: KanbanColumnId; count: nu
   );
 }
 
+function EditColumnButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={"Editar coluna " + label}
+      className="inline-flex size-8 shrink-0 items-center justify-center rounded-sm border border-line text-ink-soft transition hover:border-highlight hover:text-ink"
+    >
+      <Pencil aria-hidden className="size-3.5" />
+    </button>
+  );
+}
+
 function CreateFlashcardButton({ onClick }: { onClick: () => void }) {
   return (
     <div onKeyDown={stopKeyboardDrag}>
@@ -48,8 +65,15 @@ function CreateFlashcardButton({ onClick }: { onClick: () => void }) {
   );
 }
 
-export function KanbanBoard({ initialBoard, flashcardCandidates }: { initialBoard: Board; flashcardCandidates: string[] }) {
+interface KanbanBoardProps {
+  columns: KanbanColumnOption[];
+  initialBoard: Board;
+  flashcardCandidates: string[];
+}
+
+export function KanbanBoard({ columns, initialBoard, flashcardCandidates }: KanbanBoardProps) {
   const [editing, setEditing] = useState<Editing>(null);
+  const [columnEditing, setColumnEditing] = useState<ColumnEditing>(null);
   const [flashcardCardId, setFlashcardCardId] = useState<string | null>(null);
 
   function afterMove(cardId: string, toColumn: KanbanColumnId, failure: string | null): string | null {
@@ -69,9 +93,22 @@ export function KanbanBoard({ initialBoard, flashcardCandidates }: { initialBoar
 
   return (
     <>
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button variant="secondary" icon={Columns3} onClick={() => setColumnEditing({ mode: "create" })}>
+          Nova coluna
+        </Button>
+        <Button icon={Plus} onClick={() => setEditing({ mode: "create", column: FALLBACK_COLUMN_ID })}>
+          Novo card
+        </Button>
+      </div>
       <DragBoard
         dndId="kanban"
-        columns={KANBAN_COLUMNS}
+        columns={columns}
+        renderColumnActions={(column) =>
+          isFixedColumnId(column.id) ? null : (
+            <EditColumnButton label={column.label} onClick={() => setColumnEditing({ mode: "edit", column })} />
+          )
+        }
         initialBoard={initialBoard}
         renderContent={(card) => <KanbanCardView card={card} />}
         renderFooter={(card) => (
@@ -89,9 +126,10 @@ export function KanbanBoard({ initialBoard, flashcardCandidates }: { initialBoar
         persistMoveTo={async (cardId, toColumn) => afterMove(cardId, toColumn, failureOf(await moveCardToColumn({ cardId, toColumn })))}
         persistDelete={async (cardId) => failureOf(await deleteCard({ cardId }))}
       />
+      <KanbanColumnDialog editing={columnEditing} onClose={() => setColumnEditing(null)} />
       <ErrorFlashcardDialog cardId={flashcardCardId} onClose={() => setFlashcardCardId(null)} />
       <KanbanCardDialog
-        heading={editing === null ? null : editing.mode === "create" ? "Novo card em " + columnLabelOf(editing.column) : "Editar card"}
+        heading={editing === null ? null : editing.mode === "create" ? "Novo card em " + columnLabelOf(editing.column, columns) : "Editar card"}
         initial={editing?.mode === "edit" ? editing.card : null}
         onClose={() => setEditing(null)}
         onSubmit={handleSubmit}

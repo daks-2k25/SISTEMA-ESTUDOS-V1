@@ -1,7 +1,9 @@
 import { InvalidInputError, NotFoundError } from "@/domain/errors";
 import {
+  KANBAN_COLUMNS,
   KANBAN_COLUMN_IDS,
   type KanbanBoard,
+  type KanbanColumnOption,
   type KanbanCard,
   type KanbanCardFields,
   type KanbanColumnId,
@@ -27,15 +29,14 @@ export interface NoteCardRepositories {
   studyDays: StudyDayRepository;
 }
 
-function emptyBoard(): KanbanBoard {
-  return { PARA_ESTUDAR: [], ESTUDANDO: [], PESQUISADO: [], FEITO: [] };
-}
-
-export async function getKanbanBoard(repository: KanbanCardRepository): Promise<KanbanBoard> {
-  const board = emptyBoard();
+export async function getKanbanBoard(
+  repository: KanbanCardRepository,
+  columns: readonly KanbanColumnOption[] = KANBAN_COLUMNS,
+): Promise<KanbanBoard> {
+  const board: KanbanBoard = Object.fromEntries([...KANBAN_COLUMNS, ...columns].map((column) => [column.id, []]));
   const cards = await repository.findAll();
   for (const card of [...cards].sort((first, second) => first.position - second.position)) {
-    board[card.column].push(card);
+    (board[card.column] ??= []).push(card);
   }
   return board;
 }
@@ -78,7 +79,9 @@ export async function createKanbanCardFromNote(
 }
 
 function columnOrder(card: KanbanCard): number {
-  return KANBAN_COLUMN_IDS.indexOf(card.column);
+  const ids: readonly string[] = KANBAN_COLUMN_IDS;
+  const index = ids.indexOf(card.column);
+  return index === -1 ? ids.indexOf("FEITO") - 0.5 : index;
 }
 
 export async function listKanbanCardsForStudyDay(
@@ -101,7 +104,7 @@ export async function updateKanbanCard(
 export async function deleteKanbanCard(repository: KanbanCardRepository, cardId: string): Promise<void> {
   const card = await requireCard(repository, cardId);
   await repository.delete(card.id);
-  const remaining = (await getKanbanBoard(repository))[card.column];
+  const remaining = (await getKanbanBoard(repository))[card.column] ?? [];
   await repository.placeInColumn(card.column, remaining.map((item) => item.id));
 }
 
@@ -111,7 +114,7 @@ export async function moveKanbanCard(repository: KanbanCardRepository, input: Mo
   }
   const card = await requireCard(repository, input.cardId);
   const board = await getKanbanBoard(repository);
-  const knownIds = new Set([...board[input.toColumn], card].map((item) => item.id));
+  const knownIds = new Set([...(board[input.toColumn] ?? []), card].map((item) => item.id));
   if (input.orderedIds.some((id) => !knownIds.has(id)) || input.orderedIds.length !== knownIds.size) {
     throw new InvalidInputError("A ordem enviada não corresponde aos cards da coluna. Recarregue a página.");
   }
@@ -132,7 +135,7 @@ export async function moveKanbanCardToColumn(
   if (card.column === toColumn) return;
 
   const board = await getKanbanBoard(repository);
-  await repository.placeInColumn(toColumn, [...board[toColumn], card].map((item) => item.id));
+  await repository.placeInColumn(toColumn, [...(board[toColumn] ?? []), card].map((item) => item.id));
   const origin = board[card.column].filter((item) => item.id !== card.id);
   await repository.placeInColumn(card.column, origin.map((item) => item.id));
 }

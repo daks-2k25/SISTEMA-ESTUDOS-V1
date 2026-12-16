@@ -1,6 +1,5 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import {
-  isKanbanColumnId,
   isLabelColor,
   type KanbanCard,
   type KanbanCardFields,
@@ -20,7 +19,6 @@ function toOrigin(row: KanbanCardRow): KanbanCardOrigin | null {
 }
 
 function toKanbanCard(row: KanbanCardRow): KanbanCard {
-  if (!isKanbanColumnId(row.column)) throw new Error("Coluna inválida no card: " + row.column);
   return {
     id: row.id,
     title: row.title,

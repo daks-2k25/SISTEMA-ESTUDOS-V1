@@ -4,7 +4,7 @@ import { GENERATED_QUIZ_KINDS } from "@/domain/generated-quiz";
 import { ERROR_CATEGORY_IDS } from "@/domain/error-note";
 import { IDEA_CATEGORY_IDS, IDEA_COLUMN_IDS, IDEA_PRIORITY_IDS } from "@/domain/idea";
 import { PROMPT_CATEGORY_IDS } from "@/domain/prompt";
-import { KANBAN_COLUMN_IDS, LABEL_COLORS } from "@/domain/kanban";
+import { LABEL_COLORS } from "@/domain/kanban";
 import { quizSchema } from "@/domain/quiz";
 import { STUDY_DAY_KINDS } from "@/domain/study-day-kind";
 
@@ -80,9 +80,15 @@ const kanbanCardSchema = z.object({
   sectionKey: nullableText,
   label: nullableText,
   labelColor: z.enum(LABEL_COLORS).nullable(),
-  column: z.enum(KANBAN_COLUMN_IDS),
+  column: z.string().min(1),
   position: z.number().int().min(0),
   origin: kanbanOriginSchema.nullable().default(null),
+});
+
+const kanbanColumnSchema = z.object({
+  id: idSchema,
+  label: z.string().min(1),
+  position: z.number().int().min(0),
 });
 
 const sectionWorkSchema = z.object({
@@ -246,6 +252,7 @@ const versionSevenSchema = versionSixSchema.extend({
   generatedQuizzes: z.array(generatedQuizSchema),
   quizQuestionResults: z.array(quizQuestionResultSchema),
   quizErrorLinks: z.array(quizErrorLinkSchema),
+  kanbanColumns: z.array(kanbanColumnSchema).nullable().default(null),
 });
 
 export const backupFileSchema = z.discriminatedUnion("version", [

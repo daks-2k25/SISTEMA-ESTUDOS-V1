@@ -10,6 +10,7 @@ import { PrismaErrorNoteRepository } from "@/repositories/prisma-error-note-repo
 import { PrismaFlashcardRepository } from "@/repositories/prisma-flashcard-repository";
 import { PrismaIdeaCardRepository } from "@/repositories/prisma-idea-card-repository";
 import { PrismaKanbanCardRepository } from "@/repositories/prisma-kanban-card-repository";
+import { PrismaKanbanColumnRepository } from "@/repositories/prisma-kanban-column-repository";
 import { PrismaPromptRepository } from "@/repositories/prisma-prompt-repository";
 import { PrismaSectionWorkRepository } from "@/repositories/prisma-section-work-repository";
 import { PrismaStudyActivityRepository } from "@/repositories/prisma-study-activity-repository";
@@ -26,6 +27,8 @@ async function main(): Promise<void> {
       flashcards: new PrismaFlashcardRepository(prisma),
       challenges: new PrismaDailyChallengeRepository(prisma),
       kanbanCards: new PrismaKanbanCardRepository(prisma),
+
+      kanbanColumns: new PrismaKanbanColumnRepository(prisma),
       sectionWorks: new PrismaSectionWorkRepository(prisma),
       studyActivities: new PrismaStudyActivityRepository(prisma),
       errorNotes: new PrismaErrorNoteRepository(prisma),

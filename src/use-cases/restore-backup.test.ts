@@ -12,6 +12,8 @@ function currentDatabase(): DatabaseSnapshot {
     studyDays: [buildStudyDay({ dayNumber: 9, notes: "estado atual" })],
     flashcards: [],
     challenges: [],
+    kanbanColumns: [],
+
     kanbanCards: [buildKanbanCard({ id: "kanban-atual" })],
     sectionWorks: [],
     studyActivities: [buildStudyActivity({ date: "2026-11-27", flashcardsReviewed: 5 })],

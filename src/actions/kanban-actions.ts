@@ -2,10 +2,23 @@
 
 import { z } from "zod";
 import type { ActionResult } from "@/actions/action-result";
-import { kanbanColumnSchema, moveToColumnSchema, noteCardSchema } from "@/actions/kanban-schemas";
+import {
+  createColumnSchema,
+  deleteColumnSchema,
+  kanbanColumnSchema,
+  moveToColumnSchema,
+  noteCardSchema,
+  renameColumnSchema,
+} from "@/actions/kanban-schemas";
 import { runAction } from "@/actions/run-action";
 import { LABEL_COLORS } from "@/domain/kanban";
-import { kanbanCardRepository, studyDayRepository } from "@/lib/repositories";
+import { kanbanCardRepository, kanbanColumnRepository, studyDayRepository } from "@/lib/repositories";
+import {
+  createKanbanColumn,
+  deleteKanbanColumn,
+  renameKanbanColumn,
+  requireKanbanColumn,
+} from "@/use-cases/kanban-columns";
 import { optionalHttpUrlSchema } from "@/lib/validation";
 import { SECTION_KEYS } from "@/services/roadmap-progress";
 import {
@@ -54,6 +67,7 @@ export async function createCard(input: unknown): Promise<ActionResult<null>> {
     input,
     revalidate: KANBAN_PATH,
     handler: async (data) => {
+      await requireKanbanColumn(kanbanColumnRepository, data.column);
       await createKanbanCard(kanbanCardRepository, data.fields, data.column);
       return null;
     },
@@ -90,6 +104,7 @@ export async function moveCard(input: unknown): Promise<ActionResult<null>> {
     input,
     revalidate: KANBAN_PATH,
     handler: async (data) => {
+      await requireKanbanColumn(kanbanColumnRepository, data.toColumn);
       await moveKanbanCard(kanbanCardRepository, data);
       return null;
     },
@@ -112,7 +127,44 @@ export async function moveCardToColumn(input: unknown): Promise<ActionResult<nul
     schema: moveToColumnSchema,
     input,
     handler: async (data) => {
+      await requireKanbanColumn(kanbanColumnRepository, data.toColumn);
       await moveKanbanCardToColumn(kanbanCardRepository, data.cardId, data.toColumn);
+      return null;
+    },
+  });
+}
+
+export async function createColumn(input: unknown): Promise<ActionResult<null>> {
+  return runAction({
+    schema: createColumnSchema,
+    input,
+    revalidate: KANBAN_PATH,
+    handler: async (data) => {
+      await createKanbanColumn(kanbanColumnRepository, data.label);
+      return null;
+    },
+  });
+}
+
+export async function renameColumn(input: unknown): Promise<ActionResult<null>> {
+  return runAction({
+    schema: renameColumnSchema,
+    input,
+    revalidate: KANBAN_PATH,
+    handler: async (data) => {
+      await renameKanbanColumn(kanbanColumnRepository, data.columnId, data.label);
+      return null;
+    },
+  });
+}
+
+export async function deleteColumn(input: unknown): Promise<ActionResult<null>> {
+  return runAction({
+    schema: deleteColumnSchema,
+    input,
+    revalidate: KANBAN_PATH,
+    handler: async (data) => {
+      await deleteKanbanColumn({ columns: kanbanColumnRepository, cards: kanbanCardRepository }, data.columnId);
       return null;
     },
   });

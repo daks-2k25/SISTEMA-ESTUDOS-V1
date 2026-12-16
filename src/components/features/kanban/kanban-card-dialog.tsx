@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { LABEL_COLORS, type KanbanCardFields, type LabelColor } from "@/domain/kanban";
 import { ROADMAP_SECTIONS } from "@/domain/roadmap";
 import { cn } from "@/lib/cn";
+import { suggestReferenceLink } from "@/services/reference-link";
 
 interface KanbanCardDialogProps {
   heading: string | null;
@@ -33,6 +34,21 @@ function readFields(data: FormData): KanbanCardFields {
     label: textOrNull(data, "label"),
     labelColor: (LABEL_COLORS as readonly string[]).includes(color ?? "") ? (color as LabelColor) : null,
   };
+}
+
+function syncReferenceLink(event: FormEvent<HTMLFormElement>) {
+  const fields = event.currentTarget.elements;
+  const title = fields.namedItem("title");
+  const description = fields.namedItem("description");
+  const link = fields.namedItem("referenceUrl");
+  if (!(title instanceof HTMLInputElement) || !(description instanceof HTMLTextAreaElement) || !(link instanceof HTMLInputElement)) return;
+  if (event.target === link) {
+    link.dataset.editedByUser = "true";
+    return;
+  }
+  if (event.target !== title && event.target !== description) return;
+  if (link.dataset.editedByUser || (link.defaultValue !== "")) return;
+  link.value = suggestReferenceLink(title.value, description.value);
 }
 
 function sectionOptionLabel(sectionNumber: number | null, title: string): string {
@@ -91,7 +107,7 @@ export function KanbanCardDialog({ heading, initial, onClose, onSubmit }: Kanban
       className="m-auto w-[min(92vw,36rem)] rounded-md border border-line bg-surface p-0 text-ink backdrop:bg-black/60"
     >
       {isOpen ? (
-        <form key={heading + (initial?.title ?? "")} onSubmit={handleSubmit} className="space-y-4 p-6">
+        <form key={heading + (initial?.title ?? "")} onSubmit={handleSubmit} onInput={syncReferenceLink} className="space-y-4 p-6">
           <div className="flex items-center justify-between gap-3">
             <h2 id="titulo-card-kanban" className="text-xl font-extrabold">{heading}</h2>
             <button type="button" onClick={onClose} aria-label="Fechar" className="rounded-sm p-2 text-ink-soft hover:bg-surface-2">

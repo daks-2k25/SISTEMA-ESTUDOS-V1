@@ -21,6 +21,7 @@ export function buildBackup(): Backup {
     ],
     flashcards: [buildFlashcard({ id: "card-1", studyDayId: "dia-1" })],
     challenges: [buildChallenge({ id: "desafio-1", studyDayId: "dia-2" })],
+    kanbanColumns: [],
     kanbanCards: [
       buildKanbanCard({ id: "kanban-1", origin: { studyDayId: "dia-1", dayNumber: 1, sourceLesson: 1 } }),
     ],

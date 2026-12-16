@@ -12,11 +12,12 @@ interface BoardColumnProps {
   count: number;
   cardIds: string[];
   notice?: ReactNode;
+  actions?: ReactNode;
   onCreate: () => void;
   children: ReactNode;
 }
 
-export function BoardColumn({ columnId, label, count, cardIds, notice, onCreate, children }: BoardColumnProps) {
+export function BoardColumn({ columnId, label, count, cardIds, notice, actions, onCreate, children }: BoardColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: columnId });
 
   return (
@@ -28,14 +29,15 @@ export function BoardColumn({ columnId, label, count, cardIds, notice, onCreate,
       )}
     >
       <header className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="hud-label font-mono text-xs font-bold tracking-[0.14em] text-ink uppercase">
+        <h3 className="hud-label min-w-0 flex-1 break-words font-mono text-xs font-bold tracking-[0.14em] text-ink uppercase">
           {label} <span className="text-ink-faint">({count})</span>
         </h3>
+        {actions}
         <button
           type="button"
           onClick={onCreate}
           aria-label={"Novo card em " + label}
-          className="inline-flex size-8 items-center justify-center rounded-sm bg-accent text-on-accent transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex size-8 shrink-0 items-center justify-center rounded-sm bg-accent text-on-accent transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <Plus aria-hidden className="size-4" />
         </button>

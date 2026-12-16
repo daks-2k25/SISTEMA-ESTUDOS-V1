@@ -3,6 +3,7 @@ import {
   type BackupPreview,
   type RestorableBackup,
 } from "@/domain/backup";
+import { isFixedColumnId } from "@/domain/kanban";
 import { describeBackupProblem, summarizeBackupIssues } from "@/services/backup-issues";
 import { backupFileSchema, type BackupFile } from "@/services/backup-schema";
 
@@ -36,6 +37,7 @@ function toRestorable(file: BackupFile): RestorableBackup {
     studyDays: file.studyDays,
     flashcards: file.flashcards,
     challenges: file.challenges,
+    kanbanColumns: "kanbanColumns" in file ? file.kanbanColumns : null,
     kanbanCards: "kanbanCards" in file ? file.kanbanCards : null,
     sectionWorks: "sectionWorks" in file ? file.sectionWorks : null,
     studyActivities: "studyActivities" in file ? file.studyActivities : null,
@@ -68,6 +70,7 @@ function uniqueChecks(backup: RestorableBackup): UniqueCheck[] {
     ["id de desafio", backup.challenges.map((challenge) => challenge.id)],
     ["desafio no mesmo dia", backup.challenges.map((challenge) => challenge.studyDayId + " / " + challenge.title)],
     ["id de card do Kanban", (backup.kanbanCards ?? []).map((card) => card.id)],
+    ["id de coluna do Kanban", (backup.kanbanColumns ?? []).map((column) => column.id)],
     ["trabalho de seção", (backup.sectionWorks ?? []).map((work) => work.sectionNumber)],
     ["data de atividade", (backup.studyActivities ?? []).map((activity) => activity.date)],
     ["id de erro", (backup.errorNotes ?? []).map((note) => note.id)],
@@ -125,6 +128,12 @@ function findMissingGeneratedQuizProblem(backup: RestorableBackup): string | nul
   return orphanLink ? "Um vínculo de erro aponta para um quiz ou card que não está no arquivo (" + orphanLink.id + ")." : null;
 }
 
+function findMissingColumnProblem(backup: RestorableBackup): string | null {
+  const columnIds = new Set((backup.kanbanColumns ?? []).map((column) => column.id));
+  const orphan = (backup.kanbanCards ?? []).find((card) => !isFixedColumnId(card.column) && !columnIds.has(card.column));
+  return orphan ? "Um card do Kanban está numa coluna que não está no arquivo (" + orphan.column + ")." : null;
+}
+
 function findMissingDayProblem(backup: RestorableBackup): string | null {
   const dayIds = new Set(backup.studyDays.map((day) => day.id));
   for (const [label, studyDayIds] of dayReferenceChecks(backup)) {
@@ -150,7 +159,7 @@ export function parseBackup(content: string): BackupParseResult {
   if (!parsed.success) return { ok: false, error: summarizeBackupIssues(parsed.error.issues) };
 
   const backup = toRestorable(parsed.data);
-  const problem = findDuplicateProblem(backup) ?? findMissingDayProblem(backup) ?? findMissingFlashcardProblem(backup) ?? findMissingChatLinkProblem(backup) ?? findMissingGeneratedQuizProblem(backup);
+  const problem = findDuplicateProblem(backup) ?? findMissingColumnProblem(backup) ?? findMissingDayProblem(backup) ?? findMissingFlashcardProblem(backup) ?? findMissingChatLinkProblem(backup) ?? findMissingGeneratedQuizProblem(backup);
   return problem ? { ok: false, error: problem } : { ok: true, backup };
 }
 

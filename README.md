@@ -45,7 +45,7 @@ O **DevJr 120** nasceu para resolver isso. Ele pega o curso *JavaScript ao Merca
 | 💻 | **Desafio do dia** | Exercício de código com editor dentro do app |
 | 📅 | **Calendário 120 dias** | Visão da trilha inteira, com reagendamento quando você atrasa |
 | 🗺️ | **Roadmap** | O currículo como mapa, com o progresso de cada seção |
-| 📋 | **Kanban** | Para estudar, Estudando, Pesquisado e Feito. Os erros dos quizzes caem aqui sozinhos |
+| 📋 | **Kanban** | Para estudar, Estudando, Pesquisado e Feito, mais as colunas que você criar (ex.: *Integrações a fazer*). Os erros dos quizzes caem aqui sozinhos |
 | ❓ | **Quiz** | Quiz do dia, quizzes extras gerados por IA e quizzes de reforço |
 | 📉 | **Pontos fracos** | Os temas em que você mais erra e o histórico dos reforços |
 | 🤖 | **Chat com IA** | Assistentes configuráveis, que podem consultar os seus dados de estudo |
@@ -160,6 +160,17 @@ Abra **http://localhost:3000** e bons estudos 🎉
 4. Quer mais prática? Peça um quiz ao assistente **Gerador de quiz**, no chat.
 5. Errou algo? Vá ao **Kanban**: estude o card, mova para **Feito** e crie o flashcard.
 6. Acertou os flashcards dos erros? O **quiz de reforço** libera.
+
+<details>
+<summary><b>📋 Como organizar o Kanban do seu jeito</b></summary>
+
+<br />
+
+- **Nova coluna**, em cima do quadro, cria uma coluna com o nome que você quiser. O lápis renomeia ou exclui (os cards dela voltam para *Para estudar*).
+- **Novo card**, ou o `+` de qualquer coluna, cria um card.
+- O **link de referência** se preenche enquanto você digita o título: usa o link que achar no título ou na descrição e, se não houver, monta uma busca no Google. Você pode trocar quando quiser.
+
+</details>
 
 ## 🔌 Integrações opcionais
 

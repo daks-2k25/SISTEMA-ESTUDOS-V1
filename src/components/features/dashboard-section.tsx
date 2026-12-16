@@ -23,6 +23,7 @@ import { APP_TIME_ZONE } from "@/lib/app-config";
 import { formatDateTime } from "@/lib/format";
 import {
   kanbanCardRepository,
+  kanbanColumnRepository,
   sectionWorkRepository,
   studyActivityRepository,
   studyDayRepository,
@@ -30,6 +31,7 @@ import {
 import { parseRequestedDay } from "@/services/day-selection";
 import { getDashboard } from "@/use-cases/get-dashboard";
 import { listKanbanCardsForStudyDay } from "@/use-cases/kanban";
+import { listKanbanColumns } from "@/use-cases/kanban-columns";
 import { getSectionWorkForDay } from "@/use-cases/section-work";
 import { calculateStreak } from "@/use-cases/study-activity";
 
@@ -82,10 +84,11 @@ export async function DashboardSection({ searchParams }: DashboardSectionProps) 
     redirect(buildCanonicalPath(day.dayNumber, requestedModule));
   }
 
-  const [sectionWork, dayCards, streakStatus] = await Promise.all([
+  const [sectionWork, dayCards, streakStatus, kanbanColumns] = await Promise.all([
     getSectionWorkForDay({ studyDays: studyDayRepository, sectionWorks: sectionWorkRepository }, day.dayNumber),
     listKanbanCardsForStudyDay(kanbanCardRepository, day.id),
     calculateStreak({ studyDays: studyDayRepository, studyActivities: studyActivityRepository }, new Date(), APP_TIME_ZONE),
+    listKanbanColumns(kanbanColumnRepository),
   ]);
 
   const completedAtLabel = day.completedAt
@@ -111,7 +114,7 @@ export async function DashboardSection({ searchParams }: DashboardSectionProps) 
             studyDayId={day.id}
             initialNotes={day.notes ?? ""}
           />
-          <DayCardsCard cards={dayCards} />
+          <DayCardsCard cards={dayCards} columns={kanbanColumns} />
           <ReflectionCard
             key={"reflexao-" + day.id}
             studyDayId={day.id}

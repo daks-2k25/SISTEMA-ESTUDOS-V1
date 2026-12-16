@@ -51,6 +51,7 @@ async function clearTables(tx: Transaction, backup: RestorableBackup): Promise<v
   await tx.flashcard.deleteMany();
   await tx.dailyChallenge.deleteMany();
   if (backup.kanbanCards) await tx.kanbanCard.deleteMany();
+  if (backup.kanbanColumns) await tx.kanbanColumn.deleteMany();
   await tx.studyDay.deleteMany();
   if (backup.sectionWorks) await tx.sectionWork.deleteMany();
   if (backup.studyActivities) await tx.studyActivity.deleteMany();
@@ -65,6 +66,7 @@ async function insertRows(tx: Transaction, backup: RestorableBackup): Promise<vo
   await tx.studyDay.createMany({ data: backup.studyDays.map(toStudyDayRow) });
   await tx.flashcard.createMany({ data: backup.flashcards });
   await tx.dailyChallenge.createMany({ data: backup.challenges });
+  if (backup.kanbanColumns) await tx.kanbanColumn.createMany({ data: backup.kanbanColumns });
   if (backup.kanbanCards) await tx.kanbanCard.createMany({ data: backup.kanbanCards.map(toKanbanCardRow) });
   if (backup.sectionWorks) await tx.sectionWork.createMany({ data: backup.sectionWorks });
   if (backup.studyActivities) await tx.studyActivity.createMany({ data: backup.studyActivities });
