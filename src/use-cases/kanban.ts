@@ -6,6 +6,7 @@ import {
   type KanbanColumnOption,
   type KanbanCard,
   type KanbanCardFields,
+  type KanbanCardLink,
   type KanbanColumnId,
 } from "@/domain/kanban";
 import type { KanbanCardRepository } from "@/repositories/kanban-card-repository";
@@ -51,9 +52,10 @@ export async function createKanbanCard(
   repository: KanbanCardRepository,
   fields: KanbanCardFields,
   column: KanbanColumnId,
+  link?: KanbanCardLink,
 ): Promise<KanbanCard> {
   const position = await repository.countInColumn(column);
-  return repository.create(fields, column, position);
+  return repository.create(fields, column, position, link);
 }
 
 export async function createKanbanCardFromNote(

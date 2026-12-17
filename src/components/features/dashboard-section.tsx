@@ -9,6 +9,7 @@ import { DayCardsCard } from "@/components/features/day-cards-card";
 import { DayHeader } from "@/components/features/day-header";
 import { DayNavigator } from "@/components/features/day-navigator";
 import { GithubCard, GithubCardFallback } from "@/components/features/github-card";
+import { LessonFolderCard } from "@/components/features/lesson-folder-card";
 import { LessonReminder } from "@/components/features/lesson-reminder";
 import { ModuleDaysList } from "@/components/features/module-days-list";
 import { ModuleFilter } from "@/components/features/module-filter";
@@ -22,6 +23,9 @@ import { CardTitle, GlassCard } from "@/components/ui/glass-card";
 import { APP_TIME_ZONE } from "@/lib/app-config";
 import { formatDateTime } from "@/lib/format";
 import {
+  errorNoteRepository,
+  flashcardRepository,
+  generatedQuizRepository,
   kanbanCardRepository,
   kanbanColumnRepository,
   sectionWorkRepository,
@@ -31,6 +35,7 @@ import {
 import { parseRequestedDay } from "@/services/day-selection";
 import { getDashboard } from "@/use-cases/get-dashboard";
 import { listKanbanCardsForStudyDay } from "@/use-cases/kanban";
+import { getLessonFolder } from "@/use-cases/lesson-folder";
 import { listKanbanColumns } from "@/use-cases/kanban-columns";
 import { getSectionWorkForDay } from "@/use-cases/section-work";
 import { calculateStreak } from "@/use-cases/study-activity";
@@ -84,11 +89,20 @@ export async function DashboardSection({ searchParams }: DashboardSectionProps) 
     redirect(buildCanonicalPath(day.dayNumber, requestedModule));
   }
 
-  const [sectionWork, dayCards, streakStatus, kanbanColumns] = await Promise.all([
+  const [sectionWork, dayCards, streakStatus, kanbanColumns, lessonFolder] = await Promise.all([
     getSectionWorkForDay({ studyDays: studyDayRepository, sectionWorks: sectionWorkRepository }, day.dayNumber),
     listKanbanCardsForStudyDay(kanbanCardRepository, day.id),
     calculateStreak({ studyDays: studyDayRepository, studyActivities: studyActivityRepository }, new Date(), APP_TIME_ZONE),
     listKanbanColumns(kanbanColumnRepository),
+    getLessonFolder(
+      {
+        kanbanCards: kanbanCardRepository,
+        flashcards: flashcardRepository,
+        errorNotes: errorNoteRepository,
+        generatedQuizzes: generatedQuizRepository,
+      },
+      day.id,
+    ),
   ]);
 
   const completedAtLabel = day.completedAt
@@ -114,6 +128,7 @@ export async function DashboardSection({ searchParams }: DashboardSectionProps) 
             studyDayId={day.id}
             initialNotes={day.notes ?? ""}
           />
+          <LessonFolderCard folder={lessonFolder} />
           <DayCardsCard cards={dayCards} columns={kanbanColumns} />
           <ReflectionCard
             key={"reflexao-" + day.id}

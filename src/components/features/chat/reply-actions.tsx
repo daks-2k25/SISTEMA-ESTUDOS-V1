@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { BookmarkPlus, Copy, Layers, ListChecks, SquareKanban, Upload } from "lucide-react";
+import { BookmarkPlus, Copy, Layers, ListChecks, Sparkles, SquareKanban, Upload } from "lucide-react";
+import { LessonDialog } from "@/components/features/chat/lesson/lesson-dialog";
 import { addReplyToKanbanAction } from "@/actions/chat-actions";
 import { ReplyFlashcardDialog } from "@/components/features/chat/reply-flashcard-dialog";
 import { ReplyQuizDialog } from "@/components/features/chat/reply-quiz-dialog";
@@ -23,6 +24,7 @@ export function ReplyActions({ question, reply, dayNumber }: ReplyActionsProps) 
   const [isFlashcardOpen, setFlashcardOpen] = useState(false);
   const [isImportOpen, setImportOpen] = useState(false);
   const [isQuizOpen, setQuizOpen] = useState(false);
+  const [isLessonOpen, setLessonOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const flashcardJson = extractFlashcardJson(reply);
   const quizJson = extractQuizJson(reply);
@@ -41,6 +43,9 @@ export function ReplyActions({ question, reply, dayNumber }: ReplyActionsProps) 
   return (
     <div className="mt-3 space-y-2">
       <div className="flex flex-wrap gap-2">
+        <button type="button" className={ACTION_CLASS} onClick={() => setLessonOpen(true)}>
+          <Sparkles aria-hidden className="size-3.5" /> Processar aula
+        </button>
         <button type="button" className={ACTION_CLASS} onClick={copyReply}>
           <Copy aria-hidden className="size-3.5" /> Copiar
         </button>
@@ -67,6 +72,13 @@ export function ReplyActions({ question, reply, dayNumber }: ReplyActionsProps) 
           {status}
         </p>
       ) : null}
+      <LessonDialog
+        open={isLessonOpen}
+        material={question ? question + "\n\n" + reply : reply}
+        dayNumber={dayNumber}
+        onClose={() => setLessonOpen(false)}
+        onSaved={setStatus}
+      />
       <ReplyFlashcardDialog
         open={isFlashcardOpen}
         question={question}

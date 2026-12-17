@@ -40,15 +40,16 @@ O **DevJr 120** nasceu para resolver isso. Ele pega o curso *JavaScript ao Merca
 
 | | Tela | Para que serve |
 |:-:|---|---|
-| 📓 | **Estudar hoje** | Conteúdo do dia, checklist, notas, quiz e sessão de estudo de 60 minutos |
+| 📓 | **Estudar hoje** | Conteúdo do dia, checklist, notas, quiz, sessão de estudo de 60 minutos e a **pasta da aula**, com tudo que você guardou naquele dia |
 | 🃏 | **Flashcards** | Revisão com repetição espaçada (algoritmo SM-2), importação e exportação para o Anki |
 | 💻 | **Desafio do dia** | Exercício de código com editor dentro do app |
 | 📅 | **Calendário 120 dias** | Visão da trilha inteira, com reagendamento quando você atrasa |
 | 🗺️ | **Roadmap** | O currículo como mapa, com o progresso de cada seção |
 | 📋 | **Kanban** | Para estudar, Estudando, Pesquisado e Feito, mais as colunas que você criar (ex.: *Integrações a fazer*). Os erros dos quizzes caem aqui sozinhos |
 | ❓ | **Quiz** | Quiz do dia, quizzes extras gerados por IA e quizzes de reforço |
+| 📕 | **Caderno de erros** | O que você já errou, com o código errado, o certo e quantas vezes repetiu |
 | 📉 | **Pontos fracos** | Os temas em que você mais erra e o histórico dos reforços |
-| 🤖 | **Chat com IA** | Assistentes configuráveis, que podem consultar os seus dados de estudo |
+| 🤖 | **Chat com IA** | Assistentes configuráveis, que podem consultar os seus dados de estudo. O botão **Processar aula** transforma um resumo em cards, flashcards, erros e quiz |
 | ☀️ | **Tema claro e escuro** | O app inteiro, inclusive os chats |
 
 ## 🧭 O método
@@ -157,9 +158,30 @@ Abra **http://localhost:3000** e bons estudos 🎉
 1. Abra **Estudar hoje** e faça a aula do dia.
 2. Marque o checklist, anote o que achou importante e faça o quiz.
 3. Passe nos **Flashcards** pendentes.
-4. Quer mais prática? Peça um quiz ao assistente **Gerador de quiz**, no chat.
-5. Errou algo? Vá ao **Kanban**: estude o card, mova para **Feito** e crie o flashcard.
-6. Acertou os flashcards dos erros? O **quiz de reforço** libera.
+4. Tem o resumo da aula? Cole no chat e clique em **Processar aula** (veja abaixo).
+5. Quer mais prática? Peça um quiz ao assistente **Gerador de quiz**, no chat.
+6. Errou algo? Vá ao **Kanban**: estude o card, mova para **Feito** e crie o flashcard.
+7. Acertou os flashcards dos erros? O **quiz de reforço** libera.
+
+<details>
+<summary><b>✨ Como transformar um resumo de aula em material de estudo</b></summary>
+
+<br />
+
+1. Cole o resumo no chat com IA e clique em **Processar aula**, embaixo da resposta.
+2. A IA separa o conteúdo em quatro grupos:
+
+| O que ela encontra | Para onde vai |
+|---|---|
+| Dúvidas e exercícios | **Kanban**, com uma coluna sugerida para cada card |
+| Conceitos para memorizar | **Flashcards** |
+| O que você errou | **Caderno de erros**. Se o erro já existe, soma mais uma vez nele |
+| Ideias de quiz e pegadinhas | **Quiz** extra |
+
+3. Você vê tudo antes: desmarca, edita, troca a coluna e escolhe o dia. **Nada é salvo sem você confirmar.**
+4. Depois é só abrir aquele dia: está tudo junto na **Pasta da aula**.
+
+</details>
 
 <details>
 <summary><b>📋 Como organizar o Kanban do seu jeito</b></summary>
